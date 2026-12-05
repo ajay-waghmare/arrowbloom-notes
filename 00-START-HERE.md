@@ -32,9 +32,10 @@ Created 19 Oct 2026.
 
 ---
 
-## 3. Repositories
+## 3. Repositories & Mandatory Bug / Go-Live Trackers (`GEMINI.md` Law 7)
 - **Codebase**: `ArrowBloom` (`https://github.com/ajay-waghmare/ArrowBloom.git`)
 - **Engineering Memory**: `arrowbloom-notes` (`https://github.com/ajay-waghmare/arrowbloom-notes.git`)
+- **Mandatory Before ANY Code/Release Change (Every Prompt, Chat & AI):** Read `ArrowBloom/MAJOR_ISSUES_AND_GO_LIVE_CHECKLIST.md`, `ArrowBloom/active-bug-list.md`, and `ArrowBloom/bug-list.md` (mirrored in `blockbloom-notes/active-bug-list.md` & `bug-list.md`). Keep stacking new bugs/incidents; remove resolved items from `active-bug-list.md` while keeping permanent `[FIXED in vcNN]` records in `bug-list.md`.
 
 ---
 
