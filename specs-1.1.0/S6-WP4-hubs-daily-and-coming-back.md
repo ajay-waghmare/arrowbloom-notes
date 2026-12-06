@@ -447,9 +447,9 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S6/`:
 - The review prompt comes only after a 5★ clear.
 - The tests in section 8 pass; the evidence in section 9 is committed.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Risk or question | Default |
+| Risk or question | Decision |
 |---|---|
 | The Calendar mock-up says "Next at 14 days", but the milestones are 7, 30 and 100. | **Show the next milestone (30). No new shield rule.** |
 | The lock-screen mock-up shows "Your Lagoon chest is 1★ away"; F9's rules have no such notice. | **Not built in 1.1.0 (one message a day stays Daily or streak).** |

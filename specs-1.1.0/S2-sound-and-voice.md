@@ -345,9 +345,9 @@ Also check:
 - [ ] Journal entry written and pushed.
 - [ ] You told Ajay: "S2 ready for Claude's review, and three voice samples to pick from".
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Question or risk | Default |
+| Question or risk | Decision |
 |---|---|
 | With the cap of 3 chain lines, a player who chains to 16 hears Nice, Great and Excellent but never Unstoppable. | **Keep the approved cap. Read `praise_shown` tiers in the test. If tiers 12 and 16 never show, Claude proposes changing the constant.** |
 | An AI voice licence that forbids games or needs credit. | **Pick a provider whose commercial plan allows in-app use without credit. If credit is required, add one line to Settings › Help and more, with Ajay's OK.** |

@@ -279,9 +279,9 @@ Accessibility checks:
 - [ ] The journal entry is written and pushed.
 - [ ] You told Ajay: "S3 ready for Claude's review".
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Question or risk | Default |
+| Question or risk | Decision |
 |---|---|
 | Lines at 0.15k get thick on tiny boards; Level 1 has 64 dp cells, so the line is 9.6 dp. | **As designed: bold and friendly on small boards. The 64 dp max cell already bounds it.** |
 | A bloom on an empty cell could look like an obstacle. | **Blooms are small (radius 0.37k), sit under arrows, and arrows visibly fly over them. If testers still confuse them, Claude adds one line to How to play.** |

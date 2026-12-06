@@ -10,6 +10,8 @@ releases.
   sound, UI direction B ("Bloom identity"), 16 screens.
 - **Approved:** Ajay replied "approve all" on 6 Dec 2026. All eleven decisions (D1–D11) stand as Claude recommended,
   with UI direction B.
+- **Open questions:** Ajay replied "go with the defaults for all open questions" on 6 Dec 2026. Every default
+  stands: the seven below and every bold default in the specs' section 11.
 - **Mock-ups:** `img/` holds the 16 approved screens at phone size (one tablet), drawn from the same source as the PDF.
   Each spec names the images it must match.
 - **Code facts:** every "Today in the code" row quotes the line it points at. All 131 quotes were checked against the
@@ -47,8 +49,8 @@ named in each spec's "From earlier specs".
 ## How each spec runs
 
 1. Read the spec, its design pages in the PDF and its `img/` files.
-2. Build in the order of its section 5. Where the spec leaves a choice, take Claude's default in bold (section 11);
-   when truly blocked, write the question in `10-questions-for-gemini.md`.
+2. Build in the order of its section 5. The bold defaults in section 11 are approved decisions:
+   build them as written. When truly blocked, write the question in `10-questions-for-gemini.md`.
 3. Run the unit tests of section 8 and the existing suite (`./gradlew testDebugUnitTest`), lint, and
    `AllStringsTranslatedTest`. Fix the code, never the test.
 4. Save the evidence of section 9 under `evidence/1.1.0/<Sn>/` in the app repo and commit it with the work.
@@ -60,7 +62,7 @@ named in each spec's "From earlier specs".
 
 1 Why · 2 Scope (in, out, files you own, files you touch, from earlier specs) · 3 The design · 4 Today in the code ·
 5 Build steps · 6 Strings · 7 Settings, Remote Config and analytics · 8 Tests · 9 Prove it · 10 Done when · 11 Risks
-and open questions (Claude's default in bold).
+and decisions (the approved default in bold).
 
 ## Global tables
 
@@ -208,17 +210,19 @@ Build in order and rebase before each spec; these files are edited by several sp
 | WP-5 `Press.kt` tap haptic | exists today; S2 keeps it and adds no tap sound |
 | WP-5 localization audit | every spec's section 6 and `AllStringsTranslatedTest` |
 
-## Open questions (Claude's defaults apply until Ajay says otherwise)
+## Open questions: decided (Ajay, 6 Dec: "go with the defaults for all open questions")
 
-| # | Question | Default | Owner |
+| # | Question | Decision | Follow-up |
 |---|---|---|---|
-| 1 | Which of the three AI voice samples? | Placeholder chimes until Ajay picks (S2) | Ajay |
-| 2 | Show the difficulty word for Hard boards? | Yes, in the HUD sub line, Hard and above only (S5) | Ajay at S5 review |
-| 3 | A "chest is 1★ away" notification, as in the lock-screen mock-up? | Not in 1.1.0 (S6) | Ajay |
+| 1 | Which of the three AI voice samples? | Placeholder chimes until a voice is picked (S2, build step 8); nothing waits for it | S2 delivers the three samples; Ajay picks one at the S2 review, then the 30 real clips go in |
+| 2 | Show the difficulty word for Hard boards? | Yes, in the HUD sub line, Hard and above only (S5) | — |
+| 3 | A "chest is 1★ away" notification, as in the lock-screen mock-up? | Not in 1.1.0 (S6) | — |
 | 4 | Calendar "Next at 14 days" in the mock-up | Shows the next milestone (7, 30, 100) (S6) | — |
 | 5 | Mercy hint and stars | Free in hints, still counts for stars (S7) | — |
-| 6 | Phones in landscape | Stay portrait; tablets rotate (S8) | Ajay if Play keeps the advisory |
+| 6 | Phones in landscape | Stay portrait; tablets rotate (S8) | If Play keeps the advisory after S8, Ajay decides on phone landscape |
 | 7 | Back on a level celebration | Next level, as today (S7) | — |
+
+Every bold default in the specs' section 11 is approved the same way: build it as written.
 
 ## Kickoff message for Gemini (Ajay pastes this)
 
@@ -230,7 +234,7 @@ Build in order and rebase before each spec; these files are edited by several sp
 > 2. Then **S1 to S8** in order on `feat/v1.1-engagement-upgrade`, one merge request per spec.
 > 3. For each spec: build, run its tests and the full suite, save the evidence under `evidence/<version>/<Sn>/`, then
 >    tell Claude "Sn ready for Claude's review" with the branch, commit and evidence folder.
-> 4. Where a spec leaves a choice, take Claude's default in bold (section 11). Ask in `10-questions-for-gemini.md`
->    only when truly blocked.
+> 4. The bold defaults in each spec's section 11 and the seven answered questions in `00-README.md` are approved:
+>    build them as written. Ask in `10-questions-for-gemini.md` only when truly blocked.
 > 5. Never commit to `main`; never upload a `feat/v1.1` build to closed testing before ~12 Dec; no keys or ids in
 >    commits.

@@ -173,9 +173,9 @@ Save under `evidence/1.1.0/S8/`:
 - No call of ours to the deprecated edge-to-edge methods; nothing drawn under the bars or the cutout.
 - The tests in section 8 pass; the evidence in section 9 is committed.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Risk or question | Default |
+| Risk or question | Decision |
 |---|---|
 | Play may still flag the run-time portrait request on phones. | **Accept: phones are designed for portrait, and Android ignores the request on large screens. If Play keeps the advisory, Ajay decides on phone landscape later.** |
 | The `androidx.activity` update can change other behaviour (back handling, result APIs). | **Update only if the dexdump shows its calls; run all tests and the S5 navigation proof again.** |

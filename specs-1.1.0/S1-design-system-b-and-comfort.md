@@ -359,9 +359,9 @@ Performance: the gallery scrolls at 60 fps (Profile GPU rendering, no red bars),
 - [ ] Journal entry written and pushed, per GEMINI.md.
 - [ ] You told Ajay: "S1 ready for Claude's review".
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Question or risk | Default |
+| Question or risk | Decision |
 |---|---|
 | Nunito lacks CJK glyphs. | **Nunito is used only for English word art and digits. Everything translated uses Roboto.** |
 | Compose text stroke looks thin on API 26–27. | **Accept it. If it looks broken, draw word art with `Paint` on a native canvas (`drawIntoCanvas`).** |

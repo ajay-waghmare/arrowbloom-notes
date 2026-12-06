@@ -189,9 +189,9 @@ Accessibility and honesty check, each image and frame against the real 1.0.1 bui
 - [ ] A journal entry is in both repos, with the advisory note, and everything is pushed.
 - [ ] You told Ajay: "S0 ready for Claude's review", with the contact sheets attached.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Question or risk | Default |
+| Question or risk | Decision |
 |---|---|
 | A screen looks wrong at 800 dp wide in 1.0.1, for example a huge board or wide empty margins. | **Pick another real screen of the same kind (another level, another garden). Never fix 1.0.1 code. If none looks right, upload the 7-inch set only and tell Ajay.** |
 | Time runs short before about 12 Dec. | **Order: tablet screenshots, then the video. The application does not wait for the video.** |

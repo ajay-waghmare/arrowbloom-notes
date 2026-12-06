@@ -290,9 +290,9 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S5/`:
 - No player-facing "combo" remains in English; all seven languages updated; `AllStringsTranslatedTest` passes.
 - The tests in section 8 pass; the evidence in section 9 is committed.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Risk or question | Default |
+| Risk or question | Decision |
 |---|---|
 | 1. The design has no difficulty chip, so a Hard board is a surprise. | **Follow the design. Add the difficulty word to the sub line only for Hard and above ("Lagoon · 7 of 20 · Hard"); Ajay can drop it at review.** |
 | 2. `AnimatedContent` keeps two screens composed during a transition; the game screen is heavy. | **Keep transitions at 280 ms or less and use `contentKey = { it.isGame }` for the tab group so tab switches do not rebuild the game.** |

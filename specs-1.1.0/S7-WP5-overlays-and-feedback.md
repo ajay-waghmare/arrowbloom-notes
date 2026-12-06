@@ -298,9 +298,9 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S7/`:
 - The review prompt never covers a celebration and never follows a fail.
 - The tests in section 8 pass; the evidence in section 9 is committed.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Risk or question | Default |
+| Risk or question | Decision |
 |---|---|
 | Auto-claiming chests on the garden-complete screen changes when coins arrive. | **Only on that screen, only chests already earned; the Gardens tab still claims at any time.** |
 | A free mercy hint that kept 5★ would cheapen the perfect clear. | **It is free in hints, not in stars.** |

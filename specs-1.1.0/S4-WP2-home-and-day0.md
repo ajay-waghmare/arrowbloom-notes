@@ -390,9 +390,9 @@ Emulator (Pixel 8 AVD, API 35), a fresh install of the debug build. Save under `
 - No hardcoded user-facing English in the Home files; `AllStringsTranslatedTest` passes.
 - Every test in section 8 passes; the evidence in section 9 is committed.
 
-## 11. Risks and open questions (Claude's default in bold)
+## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
-| Risk or question | Default |
+| Risk or question | Decision |
 |---|---|
 | The mini board needs the next level's board, which may take time to generate. | **Reuse the prefetch cache; show the empty tint panel until it is ready; never generate on the main thread.** |
 | Hiding the Daily card until Level 3 hides Daily Bloom from new players for a few minutes. | **Accept: the Calendar tab still plays it; F1 says reveal, don't dump.** |
