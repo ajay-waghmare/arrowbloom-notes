@@ -227,7 +227,7 @@ Every bold default in the specs' section 11 is approved the same way: build it a
 ## Kickoff message for Gemini (Ajay pastes this)
 
 > Arrow Bloom 1.1.0 is approved (design PDF v3, 6 Dec 2026, "approve all", UI direction B). Build from the specs in
-> `specs-1.1.0/` of the notes repo, starting with `00-README.md`.
+> `specs-1.1.0/` of the notes repo (branch `journal`), starting with `00-README.md`.
 >
 > 1. Start with **S0** on `release/2026-10-20-line-arrows`: only `tools/`, `store/` and `evidence/`; no app, Gradle or
 >    manifest change (AB-001). It is needed before the production application around 12 Dec.
