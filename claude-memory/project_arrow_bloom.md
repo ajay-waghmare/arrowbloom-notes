@@ -24,7 +24,7 @@ bump back + lose a heart; 0 hearts = same board again. Stars (build 3): up to 5 
 every hint used costs one, a clear keeps at least 1; Perfect = 5. Difficulty chip = solve depth
 (Easy ≤3, Normal ≤6, Hard ≤8, Expert). Shapes every 5th level (heart/flower/diamond/circle); Daily shape varies.
 
-* **Next / S0 Store Media (`Dec 6, 17:32 IST` — `release/2026-10-20-line-arrows`):** `S0 (AB-BUG-04)` complete for Claude review under `evidence/1.0.1/S0/`: `4` x 7-inch (`1080x1920`) + `4` x 10-inch (`1440x2560`) tablet PNGs framed with `--dry-run` `4/4 + 4/4` `HTTP 200` passing (phone set unchanged, negative validator rejections verified, `0` app/Gradle/manifest diffs), plus `13.20 s` `1920x1080` `60 fps` promo MP4 (kept outside git in Downloads) & `video-frames.png`. Held Step 5 live Play commit (`upload-list-after.txt`) pending Ajay's `"go"` on `contact-7in.png`/`contact-10in.png` & YouTube video link. Android 15/16 `3` advisories documented (`known, fixed in 1.1.0 S8`).
+* **Next / S0 Store Media (`Dec 6, 18:05 IST` — `release/2026-10-20-line-arrows`):** Fixed all `S0-review-1` items `1–9` cleanly (`04-home`/`06-home` caption -> `"2,000 levels, then Infinite Bloom"` + `text-wrap: balance`, `01–05` phone PNGs proven byte-identical, unclipped `7in` `04-home`, updated `13.20 s` promo MP4 + `video-frames.png`, `en-US` `listing_v1.json` synced + `--dry-run` `HTTP 200`, strict flag rejections `exit=2/3`, combined `phone+7in+10in` `--dry-run` `6/6 + 4/4 + 4/4` `HTTP 200`). Resubmitted for Claude review; live uploads (`upload-list-after.txt` + `en-US` listing + Public YouTube link) await Ajay's `"go"` on contact sheets.
 
 **Where it lives on this laptop**
 - Worktree `D:\DevTools\ArrowBloom-pub`, branch **`release/2026-10-20-line-arrows`** (90e7c4f build 2,
