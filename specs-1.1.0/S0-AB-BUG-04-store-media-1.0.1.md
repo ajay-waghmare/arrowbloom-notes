@@ -22,7 +22,7 @@ The images and the video show **only what 1.0.1 really does**. Play's policy req
 | In | a tablet mode for the framing script; 7-inch and 10-inch captures (4 screens each, en-US); a tablet upload in the images tool; the 13 s video (capture, edit, export, shot list); the advisory note; Ajay's checklist |
 | Out | any change under `app/`, any Gradle file or the manifest (Incident AB-001: 1.0.1 stays VIBRATE-only with zero SDKs); the advisory fixes (S8, in 1.1.0); tablet images per language (later); the 1.1.0 store refresh with design B (after 1.1.0 ships) |
 | You own | `tools/store-screenshots.js` (tablet mode); `tools/emulator/store-shots-tablet.sh` (new, or a `--tablet` pass in `store-shots.sh`); `tools/play-images-upload.js` (tablet image types, `--only`); new folders `store/screenshots-7in/` and `store/screenshots-10in/` (with `src/` inside); `store/video/README.md` (new) |
-| Do not touch | `app/`, `build.gradle.kts`, `AndroidManifest.xml`, the phone screenshots, the icon, the feature graphic |
+| Do not touch | `app/`, `build.gradle.kts`, `AndroidManifest.xml`, the icon, the feature graphic, the phone screenshots except `01-board` and `06-home` (reviews 1 and 2) |
 | Never upload | a new build. No app bundle goes to any track in S0. |
 
 ## 3. The design
@@ -40,6 +40,8 @@ These follow Gemini's Q1 answer: en-US only, and the other listing languages inh
 
 Row 04 corrected on 6 Dec (review 1): 1.0.1 has 2,000 levels in 100 gardens, then Infinite Bloom; "Five gardens" was
 the October build. The phone set's `06-home` gets the same caption ([review 1](reviews/S0-review-1.md), item 4).
+Review 2 (6 Dec): phone `01-board` and `06-home` were captured on 1.0.0 and show "Infinite Bloom · Level 101", so both
+are re-captured on 1.0.1; phone `02` to `05` stay byte-identical ([review 2](reviews/S0-review-2.md), item 10).
 
 **Captures.** Run the 1.0.1 debug build on the test AVD (`bloomtest`), held in **portrait**, and resize the display for each size:
 
