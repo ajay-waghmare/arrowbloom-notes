@@ -1,5 +1,5 @@
 // Builds out/flows-sound-uiux.html; render.js prints it to PDF. Usage: node build.js && node render.js
-// Arrow Bloom: engaging flows, sound and UI/UX for Ajay's approval (Claude, 6 Dec 2026). Gemini builds after approval.
+// Arrow Bloom: engaging flows, sound and UI/UX (Claude, 6 Dec 2026). Approved by Ajay the same day ("approve all").
 const fs = require("fs");
 const path = require("path");
 const K = require("./kit");
@@ -10,7 +10,7 @@ const ACC = { res: G.DUSK[2], flow: G.MEADOW[2], snd: G.DAILY[2], ui: G.LAGOON[2
 let n = 0;
 function page(sec, acc, title, lede, body) {
   n++;
-  return `<section class="page" style="--acc:${acc}"><div class="kick"><span><b>${sec}</b> &nbsp;·&nbsp; Arrow Bloom · flows, sound and UI/UX</span><span>Draft v3 for Ajay's approval · 6 Dec 2026</span></div>` +
+  return `<section class="page" style="--acc:${acc}"><div class="kick"><span><b>${sec}</b> &nbsp;·&nbsp; Arrow Bloom · flows, sound and UI/UX</span><span>v3 · approved by Ajay, 6 Dec 2026</span></div>` +
     `${title ? `<h1>${title}</h1>` : ""}${lede ? `<p class="lede">${lede}</p>` : ""}${body}` +
     `<div class="foot"><span>Claude writes the specs · Gemini builds · Ajay approves. Mock-ups are illustrative; colours are the app's own.</span><span>${n}</span></div></section>`;
 }
@@ -120,13 +120,13 @@ const pages = [];
 // 1. Cover
 n++;
 pages.push(`<section class="page" style="--acc:${ACC.flow};background:linear-gradient(135deg,${G.MEADOW[0]},${P.paper} 45%,${G.LAGOON[0]})">
-<div class="kick"><span><b>Arrow Bloom</b> &nbsp;·&nbsp; version 1.1 design</span><span>Draft v3 for Ajay's approval · 6 Dec 2026</span></div>
+<div class="kick"><span><b>Arrow Bloom</b> &nbsp;·&nbsp; version 1.1 design</span><span>v3 · approved by Ajay, 6 Dec 2026</span></div>
 <div style="display:flex;gap:26px;margin-top:16px">
  <div style="flex:1.05">
   <div style="font:900 50px/1 Nunito;margin-top:24px">ARROW <span style="color:${G.MEADOW[2]}">BLOOM</span></div>
   <h1 style="font-size:31px;margin-top:14px">Engaging flows, sound and UI/UX</h1>
   <p class="lede" style="font-size:13.5px;max-width:470px">What keeps players of every age coming back, turned into eleven flows, a voice-praise sound design (“Excellent!”, “Awesome!”, “Fabulous!”) and sixteen screens. Ajay approves. Then Claude writes the build specs and Gemini builds.</p>
-  ${table(["Item", "Value"], [["Builds on", "Handoff checklist sections D–F, Gemini's answers Q1–Q4 (6 Dec), the live app on <i>feat/v1.1</i>"], ["Research", "26 public sources: AARP, ESA, Quantic Foundry, Duolingo, Wordle, Candy Crush audio, store reviews, Google Play and UK ICO rules"], ["Ships in", "1.1.0 (full SDK build). The offline 1.0.1 build is not changed."], ["You decide", "11 decisions on page 24; UI direction B, chosen 6 Dec (pages 25–26)"]], ["24%", "76%"])}
+  ${table(["Item", "Value"], [["Builds on", "Handoff checklist sections D–F, Gemini's answers Q1–Q4 (6 Dec), the live app on <i>feat/v1.1</i>"], ["Research", "26 public sources: AARP, ESA, Quantic Foundry, Duolingo, Wordle, Candy Crush audio, store reviews, Google Play and UK ICO rules"], ["Ships in", "1.1.0 (full SDK build). The offline 1.0.1 build is not changed."], ["Approved", "All 11 decisions approved by Ajay on 6 Dec 2026 (\u2018approve all\u2019), with UI direction B (pages 25–26). Build specs: specs-1.1.0/"]], ["24%", "76%"])}
   <div class="cols c3" style="margin-top:10px">${box("Part 1", "Research and principles<br><span class='small'>pages 3–7</span>")}${box("Part 2", "Eleven flows<br><span class='small'>pages 8–13</span>")}${box("Part 3", "Sound, UI, screens, approval<br><span class='small'>pages 14–27</span>")}</div>
  </div>
  <div style="flex:1;display:flex;gap:12px;align-items:flex-start;justify-content:center;padding-top:4px">
@@ -148,11 +148,11 @@ pages.push(page("Summary", ACC.flow, "In one page", "Arrow Bloom plays well but 
     <li><b>Celebrate accuracy, never speed.</b> Keep today's climbing notes; add a spoken ladder Nice → Great → Excellent → Awesome → Unstoppable; ‘Fabulous!’ for a perfect bloom (F2, F4, sound).</li>
     <li><b>Rituals that forgive.</b> Daily Bloom with shields, repair and share; chest bars and quests that end a session happy (F5–F7).</li>
     <li><b>Respect.</b> Rewarded ads only, none before Level 3, never the biggest button; larger text, reduce motion, zoom (F10, F11).</li></ol>`, "t")}</div>
-  <div>${box("What you approve (page 24)", ul(["D1 the eleven flows", "D2 day 0 on a live Home board (Gemini's option b)", "D3 voice praise on by default, proven by a 50/50 test", "D4 one English voice and English word art in all 7 languages",
+  <div>${box("Approved by Ajay, 6 Dec 2026 (page 24)", ul(["D1 the eleven flows", "D2 day 0 on a live Home board (Gemini's option b)", "D3 voice praise on by default, proven by a 50/50 test", "D4 one English voice and English word art in all 7 languages",
     "D5 the voice made with a licensed AI voice", "D6 kindness rules: mercy hint, streak repair, idle hint glow", "D7 ad placement rules", "D8 a neutral sightline",
     "D9 three new settings", "D10 ship in 1.1.0 only", "D11 children stay out of the declared audience"]), "t")}
   <div style="height:8px"></div>
-  ${box("After approval", ul(["Claude writes one build spec per work package for Gemini: files, steps, acceptance tests, screenshots to prove it.",
+  ${box("Next: the build specs", ul(["Claude has written one build spec per work package for Gemini (specs-1.1.0/): files, steps, acceptance tests, screenshots to prove it.",
     "Order: Sound and voice → WP-1 board → WP-2 Home → WP-3 navigation → WP-4 hubs → WP-5 overlays → tablet layout.",
     "Gemini builds on <i>feat/v1.1</i>; Claude reviews; Ajay merges and releases.",
     "AB-BUG-04 (tablet screenshots of 1.0.1 for the ~12 Dec production gate) does not wait for this."]), "t")}</div></div>`));
@@ -333,8 +333,8 @@ const D = [["D1", "Approve the eleven flows (F1–F11) as the target.", "Approve
   ["D9", "Three new settings: Voice praise, Larger text, Reduce motion.", "Approve", "Rely on system settings only"],
   ["D10", "Ship all of this in 1.1.0 only; the offline 1.0.1 is not ported.", "Approve", "Port to an offline 1.0.2"],
   ["D11", "Keep children out of the Play target audience; design for all ages without child-directed art or voice.", "Approve", "Join Families: certified ad SDKs only, no personalised ads, neutral age screen"]];
-pages.push(page("Approval", ACC.ok, "Eleven decisions for Ajay", "Reply with ‘approve all’ or with the numbers you want changed, UI direction B is chosen (pages 25–26). Nothing is built before this page is answered.",
-  table(["#", "Decision", "Claude recommends", "Alternative", "Ajay"], D.map(([a, b, c, d]) => [`<b>${a}</b>`, b, `<b style="color:${G.MEADOW[2]}">${c}</b>`, d, `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid ${P.text2};border-radius:3px"></span>`]), ["5%", "50%", "11%", "28%", "6%"]) +
+pages.push(page("Approval", ACC.ok, "Eleven decisions, all approved", "Ajay replied ‘approve all’ on 6 Dec 2026: every decision is approved as Claude recommended, with UI direction B (pages 25–26). Gemini builds from the specs in specs-1.1.0/.",
+  table(["#", "Decision", "Claude recommends", "Alternative", "Ajay, 6 Dec"], D.map(([a, b, c, d]) => [`<b>${a}</b>`, b, `<b style="color:${G.MEADOW[2]}">${c}</b>`, d, `<b style="color:${G.MEADOW[2]};font-size:15px">✓</b>`]), ["5%", "50%", "11%", "28%", "6%"]) +
   `<div class="cols c3" style="margin-top:10px">${box("Then Claude", `<p>Writes one build spec per work package for Gemini (files, steps, acceptance tests, screenshots to prove it), in the order on page 2, and reviews each build.</p>`, "t")}${box("Then Gemini", `<p>Builds on <i>feat/v1.1-engagement-upgrade</i>, never on main; posts screenshots and test output; answers questions in the notes repo.</p>`, "t")}${box("Ajay", `<p>Approves this document; later merges and releases. Every Play Console step still needs a one-line go.</p>`, "t")}</div>`));
 
 // 25. Sources
