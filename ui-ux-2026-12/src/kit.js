@@ -1,11 +1,13 @@
-// Arrow Bloom flows, sound and UI/UX document: shared palette, CSS and UI components (Claude, 6 Dec 2026).
-// Colours are the app's own (ui/theme/Color.kt on feat/v1.1-engagement-upgrade). Phone screens are authored at
-// 1 CSS px = 1 dp (360 x 800 dp) and scaled with CSS zoom, so sizes in the mock-ups are real Android sizes.
+// Arrow Bloom design system v2: direction B "Bloom identity", chosen by Ajay on 6 Dec 2026 (Claude).
+// Colours are the app's own (ui/theme/Color.kt on feat/v1.1-engagement-upgrade); every garden derives its accent hairline,
+// dot, rim and celebration colours from its palette with theme(). Phone screens are authored at 1 CSS px = 1 dp
+// (360 x 800 dp) and scaled with CSS zoom, so sizes in the mock-ups are real Android sizes.
 
 const P = {
   paper: "#F6F8FC", card: "#FFFFFF", soft: "#EEF1F7", border: "#E3E7F0", ink: "#1D2A4D", text2: "#5E6A86",
   muted: "#8E98AE", dot: "#C0C7D6", grid: "#E2E6EF", err: "#E5484D", heart: "#F0435A", heartEmpty: "#D5DAE4",
   gold: "#FFB400", goldText: "#9A6A00", starEmpty: "#DDE2EC", petal: "#FF8FB1", petalGold: "#FFC94D",
+  stem: "#8CC7A1", leaf: "#5DAF80",
 };
 // GardenPalette(bgTop, bgBottom, accent), in garden order; INFINITE is the Endless palette, DAILY the Daily Bloom.
 const G = {
@@ -21,6 +23,20 @@ const G = {
 const STYLES = [["Ink", 0, "#1D2A4D", "#1D2A4D"], ["Bamboo", 250, "#174E31", "#288855"],
   ["Sakura", 400, "#6B1D45", "#D93F87"], ["Amber", 550, "#5A3409", "#D97706"],
   ["Amethyst", 750, "#3E2478", "#7C3AED"], ["Moonlight", 1000, "#1E3A5F", "#2563EB"]];
+
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mix = (a, t, b = "#FFFFFF") => "#" + rgb(a).map((v, i) => Math.round(v * t + rgb(b)[i] * (1 - t))
+  .toString(16).padStart(2, "0")).join("").toUpperCase();
+const f = (v) => Math.round(v * 100) / 100;
+let UID = 0;
+const uid = (p) => p + (++UID);
+
+// Everything a screen needs from its garden: hairline, dot, word-art rim, celebration gradient.
+function theme(pal) {
+  const [t, b, acc] = G[pal || "MEADOW"];
+  return { t, b, acc, line: mix(acc, 0.16), dot: mix(acc, 0.22, "#DCE1EA"), rim: mix(acc, 0.72, "#0B1640"),
+    celTop: mix(acc, 0.9), deep: mix(acc, 0.8, "#0B1640"), celRim: mix(acc, 0.55, "#0B1640"), rgbs: rgb(acc).join(",") };
+}
 
 const ICON = {
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>',
@@ -61,7 +77,7 @@ function ic(name, size = 24, color = "currentColor", sw = 2) {
     `stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" style="color:${color}">${ICON[name]}</svg>`;
 }
 
-// A five-petal bloom, drawn where an arrow escaped.
+// A flat five-petal bloom for small places (calendar, legends). The board uses bloom() below.
 function flower(cx, cy, r, fill = P.petal, core = P.petalGold, op = 1) {
   let s = `<g opacity="${op}">`;
   for (let i = 0; i < 5; i++) {
@@ -70,9 +86,20 @@ function flower(cx, cy, r, fill = P.petal, core = P.petalGold, op = 1) {
   }
   return s + `<circle cx="${cx}" cy="${cy}" r="${r * 0.28}" fill="${core}"/></g>`;
 }
+const miniFlower = (s, petal = P.petal, core = P.petalGold) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:none;display:block">` +
+  [0, 1, 2, 3, 4].map((i) => `<ellipse cx="12" cy="6.7" rx="3.9" ry="5.5" fill="${petal}" transform="rotate(${i * 72} 12 12)"/>`).join("") +
+  `<circle cx="12" cy="12" r="3.3" fill="${core}"/></svg>`;
+const arrowGlyph = (s, col) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:none;display:block">` +
+  `<path d="M5 20V10.5a2 2 0 0 1 2-2h6.5" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>` +
+  `<path d="M20.5 8.5 13.5 3.9v9.2z" fill="${col}" stroke="${col}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const petal = (x, y, h, rot, col, op = 1) => `<path d="M0 ${f(h)}C${f(-h * 0.95)} ${f(h * 0.15)} ${f(-h * 0.7)} ${f(-h)} 0 ${f(-h)}C${f(h * 0.7)} ${f(-h)} ${f(h * 0.95)} ${f(h * 0.15)} 0 ${f(h)}Z" fill="${col}" opacity="${op}" transform="translate(${x} ${y}) rotate(${rot})"/>`;
+function decoFlower(x, y, r, rot, pc, cc, op = 1) {
+  let s = `<g opacity="${op}" transform="rotate(${rot} ${x} ${y})">`;
+  for (let i = 0; i < 5; i++) s += `<ellipse cx="${x}" cy="${f(y - r * 0.5)}" rx="${f(r * 0.37)}" ry="${f(r * 0.54)}" fill="${pc}" transform="rotate(${i * 72} ${x} ${y})"/>`;
+  return s + `<circle cx="${x}" cy="${y}" r="${f(r * 0.3)}" fill="${cc}"/></g>`;
+}
 
-// Board: cols x rows grid; arrows are axis-aligned polylines through cell centres, head at the last point.
-// Arrow states: n (normal), press (lifted, accent), hint (pulse), blocked (bump, red), gone (escaped: a bloom).
+// Board geometry: arrows are axis-aligned polylines through cell centres; the head is the last point.
 function cellsOf(p) {
   const out = [];
   for (let i = 0; i < p.length - 1; i++) {
@@ -82,98 +109,251 @@ function cellsOf(p) {
   }
   return out;
 }
+// Polyline with rounded bends (radius rad, capped at half of each segment).
+function roundPath(pts, rad) {
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), r = Math.min(rad, l1 / 2, l2 / 2);
+    d += ` L${f(bx - (bx - ax) / l1 * r)} ${f(by - (by - ay) / l1 * r)} Q${f(bx)} ${f(by)} ${f(bx + (cx - bx) / l2 * r)} ${f(by + (cy - by) / l2 * r)}`;
+  }
+  const z = pts[pts.length - 1];
+  return d + ` L${f(z[0])} ${f(z[1])}`;
+}
+// The signature bloom: five gradient petals, a gold core with a glint, a soft rose shadow.
+function bloom(cx, cy, r, rot, id) {
+  let p = "";
+  for (let i = 0; i < 5; i++) p += `<ellipse cx="${f(cx)}" cy="${f(cy - r * 0.5)}" rx="${f(r * 0.37)}" ry="${f(r * 0.54)}" transform="rotate(${i * 72 + rot} ${f(cx)} ${f(cy)})"/>`;
+  return `<g filter="url(#${id}fs)"><g fill="url(#${id}pg)" stroke="#EC6A96" stroke-opacity=".5" stroke-width="${f(r * 0.05)}">${p}</g>` +
+    `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r * 0.3)}" fill="url(#${id}cg)" stroke="#E6A000" stroke-width="${f(r * 0.05)}"/>` +
+    `<circle cx="${f(cx - r * 0.09)}" cy="${f(cy - r * 0.1)}" r="${f(r * 0.09)}" fill="#fff" opacity=".75"/></g>`;
+}
+function arrowShape(pts, tip, dx, dy, k, col, headCol) {
+  const [hx, hy] = pts[pts.length - 1], hw = k * 0.25, bx = hx - dx * k * 0.03, by = hy - dy * k * 0.03;
+  return `<path d="${roundPath(pts, k * 0.26)}" fill="none" stroke="${col}" stroke-width="${f(k * 0.15)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M${f(tip[0])} ${f(tip[1])}L${f(bx - dy * hw)} ${f(by + dx * hw)}L${f(bx + dy * hw)} ${f(by - dx * hw)}Z" fill="${headCol}" stroke="${headCol}" stroke-width="${f(k * 0.05)}" stroke-linejoin="round"/>`;
+}
+
+// Board: round-capped ink lines, garden-tinted dots on empty cells, a bloom where each arrow escaped.
+// o: cols, rows, cell (dp), arrows [{p, s}], tap [c,r], acc, ink, head, w (display width), pad | px/py,
+//    lines (grid on, as the # button), dots (default on), stems (cleared board: a stem along each escaped path),
+//    ground [top, bottom] (a tinted panel), bloomR (bloom radius in cells).
+// States: n, press (accent, lifted, dashed path to the edge), hint (accent glow + rings), blocked (red, bumped back,
+// dashed trace to the blocker), gone (escaped: a bloom at its head).
 function board(o) {
-  const k = o.cell || 40, W = o.cols * k, H = o.rows * k, m = k * 0.5;
-  const ink = o.ink || P.ink, head = o.head || ink, acc = o.acc || "#2563EB";
-  const occ = new Set();
-  o.arrows.forEach((a) => { if (a.s !== "gone") cellsOf(a.p).forEach((x) => occ.add(x)); });
-  const blooms = new Set(o.arrows.filter((a) => a.s === "gone").map((a) => a.p[a.p.length - 1].join(",")));
-  let s = `<svg class="board" viewBox="${-m} ${-m} ${W + 2 * m} ${H + 2 * m}" width="${o.w || W + 2 * m}">`;
-  if (o.lines !== false) {
-    for (let c = 0; c <= o.cols; c++) s += `<line x1="${c * k}" y1="0" x2="${c * k}" y2="${H}" stroke="${P.grid}" stroke-width="${k * 0.03}"/>`;
-    for (let r = 0; r <= o.rows; r++) s += `<line x1="0" y1="${r * k}" x2="${W}" y2="${r * k}" stroke="${P.grid}" stroke-width="${k * 0.03}"/>`;
+  const k = o.cell || 40, px = o.px ?? o.pad ?? k * 0.5, py = o.py ?? o.pad ?? k * 0.5;
+  const W = o.cols * k + 2 * px, H = o.rows * k + 2 * py, id = uid("bd");
+  const acc = o.acc || "#2563EB", ink = o.ink || P.ink, headC = o.head || ink, dot = o.dot || mix(acc, 0.22, "#DCE1EA");
+  const C = (q) => [px + (q[0] + 0.5) * k, py + (q[1] + 0.5) * k];
+  const live = o.arrows.filter((a) => a.s !== "gone"), gone = o.arrows.filter((a) => a.s === "gone");
+  const occ = new Map();
+  live.forEach((a, i) => cellsOf(a.p).forEach((x) => occ.set(x, i)));
+  const bloomAt = new Set(gone.map((a) => a.p[a.p.length - 1].join(",")));
+  const dirOf = (a) => { const n = a.p.length, h = a.p[n - 1], q = a.p[n - 2]; return [Math.sign(h[0] - q[0]), Math.sign(h[1] - q[1])]; };
+  const inside = (c, r) => c >= 0 && r >= 0 && c < o.cols && r < o.rows;
+  const hitOf = (a, i) => {
+    const [dx, dy] = dirOf(a); let [c, r] = a.p[a.p.length - 1]; const path = [];
+    for (c += dx, r += dy; inside(c, r); c += dx, r += dy) {
+      const key = c + "," + r;
+      if (occ.has(key) && occ.get(key) !== i) return { hit: [c, r], path };
+      path.push(key);
+    }
+    return { hit: null, path };
+  };
+  const quiet = new Set();
+  live.forEach((a, i) => { if (a.s === "press" || a.s === "blocked") hitOf(a, i).path.forEach((x) => quiet.add(x)); });
+  let s = `<defs><radialGradient id="${id}pg" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#FF6E9D"/><stop offset=".6" stop-color="#FF97B8"/><stop offset="1" stop-color="#FFC6D8"/></radialGradient>` +
+    `<radialGradient id="${id}cg" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFE899"/><stop offset="1" stop-color="#FFB21F"/></radialGradient>` +
+    `<filter id="${id}fs" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="${f(k * 0.03)}" stdDeviation="${f(k * 0.035)}" flood-color="#A3204A" flood-opacity=".25"/></filter>` +
+    `<filter id="${id}lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="${f(k * 0.08)}" stdDeviation="${f(k * 0.08)}" flood-color="${acc}" flood-opacity=".4"/></filter>` +
+    (o.ground ? `<linearGradient id="${id}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.ground[0]}"/><stop offset="1" stop-color="${o.ground[1]}"/></linearGradient>` : "") + "</defs>";
+  if (o.ground) s += `<rect width="${W}" height="${H}" rx="${o.groundR || 16}" fill="url(#${id}gr)"/>`;
+  if (o.lines === true) {
+    for (let c = 0; c < o.cols; c++) for (let r = 0; r < o.rows; r++) s += `<rect x="${f(px + c * k)}" y="${f(py + r * k)}" width="${k}" height="${k}" fill="none" stroke="${P.grid}" stroke-width="1"/>`;
   }
-  for (let c = 0; c < o.cols; c++) for (let r = 0; r < o.rows; r++) {
-    const key = c + "," + r;
-    if (!occ.has(key) && !blooms.has(key)) s += `<circle cx="${(c + 0.5) * k}" cy="${(r + 0.5) * k}" r="${k * 0.055}" fill="${P.dot}"/>`;
+  if (o.dots !== false) {
+    for (let c = 0; c < o.cols; c++) for (let r = 0; r < o.rows; r++) {
+      const key = c + "," + r;
+      if (occ.has(key) || bloomAt.has(key) || quiet.has(key)) continue;
+      const [x, y] = C([c, r]);
+      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.min(k * 0.062, 3))}" fill="${dot}"/>`;
+    }
   }
-  blooms.forEach((key) => { const [c, r] = key.split(",").map(Number); s += flower((c + 0.5) * k, (r + 0.5) * k, k * 0.34); });
-  const ctr = ([c, r]) => [(c + 0.5) * k, (r + 0.5) * k];
-  o.arrows.filter((a) => a.s !== "gone").forEach((a) => {
-    const pts = a.p.map(ctr), [x2, y2] = pts[pts.length - 1], [x1, y1] = pts[pts.length - 2];
-    const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
-    const col = a.s === "press" || a.s === "hint" ? acc : a.s === "blocked" ? P.err : ink;
-    const hcol = a.s === "press" || a.s === "hint" ? acc : a.s === "blocked" ? P.err : head;
-    const off = a.s === "blocked" ? `transform="translate(${-dx * k * 0.08} ${-dy * k * 0.08})"` : "";
-    const line = pts.map((q, i) => (i === pts.length - 1 ? [q[0] + dx * k * 0.05, q[1] + dy * k * 0.05] : q).join(",")).join(" ");
+  if (o.stems) {
+    gone.forEach((a, n) => {
+      const pts = a.p.map(C);
+      s += `<path d="${roundPath(pts, k * 0.26)}" fill="none" stroke="${P.stem}" stroke-width="${f(k * 0.13)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      let best = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > Math.hypot(pts[best + 1][0] - pts[best][0], pts[best + 1][1] - pts[best][1])) best = i;
+      }
+      const [ax, ay] = pts[best], [bx, by] = pts[best + 1], len = Math.hypot(bx - ax, by - ay);
+      if (len < k * 1.5) return;
+      const sx = (bx - ax) / len, sy = (by - ay) / len, side = n % 2 ? 1 : -1;
+      const mx = ax + (bx - ax) * 0.45, my = ay + (by - ay) * 0.45;
+      const ang = Math.atan2(sy * 0.7 + sx * side, sx * 0.7 - sy * side) * 180 / Math.PI, L = k * 0.46;
+      s += `<path d="M0 0C${f(L * 0.3)} ${f(-L * 0.36)} ${f(L * 0.78)} ${f(-L * 0.3)} ${f(L)} 0C${f(L * 0.78)} ${f(L * 0.3)} ${f(L * 0.3)} ${f(L * 0.36)} 0 0Z" fill="${P.leaf}" transform="translate(${f(mx)} ${f(my)}) rotate(${f(ang)})"/>`;
+    });
+  }
+  gone.forEach((a) => { const h = a.p[a.p.length - 1], [x, y] = C(h); s += bloom(x, y, k * (o.bloomR || 0.37), (h[0] * 29 + h[1] * 47) % 72, id); });
+  live.forEach((a, i) => {
+    const pts = a.p.map(C), [dx, dy] = dirOf(a), [hx, hy] = pts[pts.length - 1];
+    const tip = [hx + dx * k * 0.4, hy + dy * k * 0.4];
     if (a.s === "press") {
-      // Neutral sightline: shows the path to the edge; it does not say free or blocked.
-      const ex = dx > 0 ? W : dx < 0 ? 0 : x2, ey = dy > 0 ? H : dy < 0 ? 0 : y2;
-      s += `<line x1="${x2}" y1="${y2}" x2="${ex + dx * m * 0.6}" y2="${ey + dy * m * 0.6}" stroke="${acc}" stroke-width="${k * 0.07}" stroke-dasharray="${k * 0.12} ${k * 0.14}" opacity=".75"/>`;
-      s += `<polyline points="${line}" fill="none" stroke="${acc}" stroke-width="${k * 0.42}" opacity=".14" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s += `<path d="${roundPath(pts.concat([tip]), k * 0.26)}" fill="none" stroke="${acc}" stroke-opacity=".13" stroke-width="${f(k * 0.5)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const ex = dx > 0 ? px + o.cols * k : dx < 0 ? px : hx, ey = dy > 0 ? py + o.rows * k : dy < 0 ? py : hy;
+      s += `<path d="M${f(tip[0] + dx * k * 0.18)} ${f(tip[1] + dy * k * 0.18)}L${f(ex)} ${f(ey)}" stroke="${acc}" stroke-width="${f(k * 0.075)}" stroke-linecap="round" stroke-dasharray="${f(k * 0.13)} ${f(k * 0.13)}" opacity=".8"/>`;
+      const cx2 = ex + dx * k * 0.36, cy2 = ey + dy * k * 0.36, bx = cx2 - dx * k * 0.17, by = cy2 - dy * k * 0.17;
+      s += `<path d="M${f(bx - dy * k * 0.2)} ${f(by + dx * k * 0.2)}L${f(cx2)} ${f(cy2)}L${f(bx + dy * k * 0.2)} ${f(by - dx * k * 0.2)}" fill="none" stroke="${acc}" stroke-width="${f(k * 0.085)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     if (a.s === "hint") {
-      s += `<circle cx="${x2}" cy="${y2}" r="${k * 0.42}" fill="none" stroke="${acc}" stroke-width="${k * 0.06}" opacity=".55"/>`;
-      s += `<circle cx="${x2}" cy="${y2}" r="${k * 0.62}" fill="none" stroke="${acc}" stroke-width="${k * 0.04}" opacity=".25"/>`;
+      s += `<path d="${roundPath(pts.concat([tip]), k * 0.26)}" fill="none" stroke="${acc}" stroke-opacity=".17" stroke-width="${f(k * 0.6)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const rx = hx + dx * k * 0.1, ry = hy + dy * k * 0.1;
+      s += `<circle cx="${f(rx)}" cy="${f(ry)}" r="${f(k * 0.52)}" fill="none" stroke="${acc}" stroke-width="${f(k * 0.05)}" opacity=".45"/>` +
+        `<circle cx="${f(rx)}" cy="${f(ry)}" r="${f(k * 0.66)}" fill="none" stroke="${acc}" stroke-width="${f(k * 0.035)}" opacity=".22"/>`;
     }
-    s += `<g ${off}><polyline points="${line}" fill="none" stroke="${col}" stroke-width="${k * 0.11}" stroke-linejoin="miter"/>`;
-    const tx = x2 + dx * k * 0.4, ty = y2 + dy * k * 0.4, bx = x2 + dx * k * 0.02, by = y2 + dy * k * 0.02, h = k * 0.19;
-    s += `<polygon points="${tx},${ty} ${bx - dy * h},${by + dx * h} ${bx + dy * h},${by - dx * h}" fill="${hcol}"/></g>`;
+    const col = a.s === "press" || a.s === "hint" ? acc : a.s === "blocked" ? P.err : ink;
+    const hcol = a.s === "press" || a.s === "hint" ? acc : a.s === "blocked" ? P.err : headC;
+    const off = a.s === "blocked" ? ` transform="translate(${f(-dx * k * 0.1)} ${f(-dy * k * 0.1)})"` : "";
+    const filt = a.s === "press" ? ` filter="url(#${id}lift)"` : "";
+    s += `<g${off}${filt}>${arrowShape(pts, tip, dx, dy, k, col, hcol)}</g>`;
     if (a.s === "blocked") {
-      for (const d of [-1, 1]) s += `<path d="M${x2 + dx * k * 0.62 + dy * d * k * 0.2} ${y2 + dy * k * 0.62 + dx * d * k * 0.2} l${dx * k * 0.16} ${dy * k * 0.16}" stroke="${P.err}" stroke-width="${k * 0.05}" stroke-linecap="round"/>`;
+      const { hit } = hitOf(a, i);
+      if (hit) {
+        const [cx0, cy0] = C(hit), ix = cx0 - dx * k * 0.16, iy = cy0 - dy * k * 0.16;
+        s += `<path d="M${f(tip[0] - dx * k * 0.02)} ${f(tip[1] - dy * k * 0.02)}L${f(ix - dx * k * 0.34)} ${f(iy - dy * k * 0.34)}" stroke="${P.err}" stroke-width="${f(k * 0.06)}" stroke-linecap="round" stroke-dasharray="${f(k * 0.09)} ${f(k * 0.11)}" opacity=".45"/>`;
+        [-105, -52, 52, 105].forEach((deg) => {
+          const t = deg * Math.PI / 180, ux = -dx * Math.cos(t) + dy * Math.sin(t), uy = -dx * Math.sin(t) - dy * Math.cos(t);
+          s += `<path d="M${f(ix + ux * k * 0.1)} ${f(iy + uy * k * 0.1)}L${f(ix + ux * k * 0.27)} ${f(iy + uy * k * 0.27)}" stroke="${P.err}" stroke-width="${f(k * 0.065)}" stroke-linecap="round"/>`;
+        });
+        s += `<circle cx="${f(ix)}" cy="${f(iy)}" r="${f(k * 0.06)}" fill="${P.err}"/>`;
+      }
     }
   });
-  if (o.tap) { const [x, y] = ctr(o.tap); s += `<circle cx="${x}" cy="${y}" r="${k * 0.36}" fill="${acc}" opacity=".16"/><circle cx="${x}" cy="${y}" r="${k * 0.56}" fill="none" stroke="${acc}" stroke-width="${k * 0.04}" opacity=".45"/><circle cx="${x}" cy="${y}" r="${k * 0.13}" fill="${acc}"/>`; }
-  return s + "</svg>";
+  if (o.tap) {
+    const [x, y] = C(o.tap);
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(k * 0.6)}" fill="none" stroke="${acc}" stroke-width="${f(k * 0.04)}" opacity=".35"/>` +
+      `<circle cx="${f(x)}" cy="${f(y)}" r="${f(k * 0.38)}" fill="${acc}" opacity=".16"/>` +
+      `<circle cx="${f(x)}" cy="${f(y)}" r="${f(k * 0.12)}" fill="#fff" stroke="${acc}" stroke-width="${f(k * 0.05)}"/>`;
+  }
+  return `<svg class="board" width="${f(o.w || W)}" viewBox="0 0 ${f(W)} ${f(H)}" style="display:block;margin:0 auto;overflow:visible">${s}</svg>`;
 }
 
-// Big praise word art (English brand words, Nunito Black, white outline).
-function wordArt(text, size = 54, c1 = "#FFB400", c2 = "#F0435A", id = "wa") {
-  const w = Math.round(text.length * size * 0.56 + size * 0.5), h = Math.round(size * 1.35);
-  return `<svg class="wa" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>` +
-    `<text x="${w / 2}" y="${size * 1.02}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="${size}" ` +
-    `fill="url(#${id})" stroke="#fff" stroke-width="${size * 0.16}" paint-order="stroke" stroke-linejoin="round" ` +
-    `style="filter:drop-shadow(0 ${size * 0.06}px ${size * 0.1}px rgba(29,42,77,.25))">${text}</text></svg>`;
+// Praise word art: Nunito 900, gold-to-petal gradient (or c1 -> c2), white outline, a deep rim in the garden colour.
+function wordArt(text, size = 54, c1, c2, id, rim = "#22346E") {
+  const gid = uid(id || "wa");
+  const w = Math.round(text.length * size * 0.58 + size * 0.7), h = Math.round(size * 1.45), x = w / 2, y = Math.round(size * 1.05);
+  const stops = c1 ? `<stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2 || c1}"/>`
+    : `<stop offset=".08" stop-color="#FFE98A"/><stop offset=".5" stop-color="#FFB81C"/><stop offset="1" stop-color="#FF5F8F"/>`;
+  const t = (a) => `<text x="${f(x)}" y="${y}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="${size}" ${a}>${text}</text>`;
+  return `<svg class="wa" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible;display:block"><defs>` +
+    `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient></defs>` +
+    t(`transform="translate(0 ${f(size * 0.075)})" fill="${rim}" stroke="${rim}" stroke-width="${f(size * 0.24)}" stroke-linejoin="round"`) +
+    t(`fill="url(#${gid})" stroke="#fff" stroke-width="${f(size * 0.15)}" stroke-linejoin="round" paint-order="stroke"`) + "</svg>";
 }
 
+const STAR = "m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z";
 function stars(n, size = 22, of = 5) {
   let s = "";
   for (let i = 0; i < of; i++) s += ic("star", size, i < n ? P.gold : P.starEmpty);
   return `<span class="stars">${s}</span>`;
 }
+const starMini = (s, col) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-2px"><path d="${STAR}" fill="${col}"/></svg>`;
+function starBig(s, on = true) {
+  const id = uid("sg");
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:block;overflow:visible"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${on ? "#FFE766" : "#E9EDF5"}"/><stop offset="1" stop-color="${on ? "#FFAE00" : "#C9D0DE"}"/></linearGradient></defs>` +
+    `<path d="${STAR}" fill="#0F2F86" opacity=".35" transform="translate(0 1.3)"/>` +
+    `<path d="${STAR}" fill="url(#${id})" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M8.3 9.6 10.6 9.3 11.7 6.9" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+// Five stars on an arc, the middle one biggest: the celebration's star row.
+const starArc = (n = 5, scale = 1) => `<span style="display:flex;align-items:flex-start">` + [[34, 16, -14], [42, 6, -7], [50, 0, 0], [42, 6, 7], [34, 16, 14]]
+  .map(([sz, dy, rot], i) => `<span style="display:block;margin:0 1px;transform:translateY(${dy * scale}px) rotate(${rot}deg)">${starBig(sz * scale, i < n)}</span>`).join("") + "</span>";
+
+const HEART = "M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.7 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.9 1.3-1.8 2.8-2.9 4.8-2.9 3.5 0 5.5 3.5 4.4 6.7-1.7 4.7-9.2 9.3-9.2 9.3z";
+const heartOne = (s, on) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:block;overflow:visible">` +
+  `<path d="${HEART}" fill="${on ? P.heart : P.heartEmpty}"/>` +
+  (on ? `<ellipse cx="7.4" cy="8.4" rx="2.2" ry="1.4" fill="#fff" opacity=".5" transform="rotate(-38 7.4 8.4)"/>` : "") + "</svg>";
+function heartBroken(s) {
+  const id = uid("hb");
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:block;overflow:visible"><defs>` +
+    `<clipPath id="${id}L"><path d="M-2 -2H12.6L10.7 8.4 13.3 11.8 10.9 15.4 12 26H-2z"/></clipPath>` +
+    `<clipPath id="${id}R"><path d="M12.6 -2H26V26H12L10.9 15.4 13.3 11.8 10.7 8.4z"/></clipPath></defs>` +
+    `<path d="${HEART}" fill="${P.heartEmpty}"/>` +
+    `<g transform="translate(-2.4 1.4) rotate(-16 11 20)"><path d="${HEART}" fill="${P.heart}" clip-path="url(#${id}L)"/></g>` +
+    `<g transform="translate(2.4 1.4) rotate(16 13 20)"><path d="${HEART}" fill="${P.heart}" clip-path="url(#${id}R)"/></g>` +
+    `<path d="M2.6 3.2 1 1M21.4 3.2 23 1M12 1.6V-1" stroke="${P.heart}" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+}
+// Hearts row: n full of `of`; `broken` is the index of a heart breaking right now (-1 for none).
 function hearts(n, size = 26, of = 3, broken = -1) {
   let s = "";
-  for (let i = 0; i < of; i++) {
-    s += i === broken
-      ? `<span class="hb">${ic("heart", size, P.heart)}<i></i></span>`
-      : ic("heart", size, i < n ? P.heart : P.heartEmpty);
-  }
-  return `<span class="hearts">${s}</span>`;
+  for (let i = 0; i < of; i++) s += i === broken ? heartBroken(size) : heartOne(size, i < n);
+  return `<span class="hrow">${s}</span>`;
+}
+function chest(s) {
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:none;display:block">` +
+    `<path d="M3.5 11h17v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="#FFC94D" stroke="#7A4E00" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M3.5 11V9.6C3.5 6.6 7.3 4.5 12 4.5s8.5 2.1 8.5 5.1V11z" fill="#FFB400" stroke="#7A4E00" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<rect x="10" y="9.2" width="4" height="5" rx="1.2" fill="#fff" stroke="#7A4E00" stroke-width="1.3"/></svg>`;
 }
 const ring = (pct, size = 64, acc = "#2563EB", label = "") => {
   const r = size / 2 - 5, c = 2 * Math.PI * r;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${P.border}" stroke-width="7"/>` +
     `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${acc}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` +
-    `<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Inter" font-weight="800" font-size="${size * 0.24}" fill="${P.ink}">${label}</text></svg>`;
+    `<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Nunito" font-weight="900" font-size="${size * 0.24}" fill="${P.ink}">${label}</text></svg>`;
 };
+
+// Celebration ground: soft white rays and a glow around (cx, cy), petals and two white blooms drifting.
+function burst(cx = 180, cy = 380) {
+  const id = uid("bu");
+  let s = `<svg class="lay" width="360" height="800" viewBox="0 0 360 800" style="z-index:1"><defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+  for (let i = 0; i < 12; i++) s += `<ellipse cx="${cx}" cy="${f(cy - 260)}" rx="${i % 2 ? 40 : 54}" ry="260" fill="#fff" opacity="${i % 2 ? 0.04 : 0.065}" transform="rotate(${i * 30 + 15} ${cx} ${f(cy)})"/>`;
+  s += `<circle cx="${cx}" cy="${f(cy)}" r="200" fill="url(#${id})"/>`;
+  [[34, 60, 7, -28, "#FF8FB1"], [70, 132, 5, 42, "#FFC94D"], [22, 176, 6, 12, "#FFFFFF"], [48, 226, 8, -60, "#FFC2D4"],
+    [326, 58, 6, 30, "#FFFFFF"], [298, 134, 7, -42, "#FF8FB1"], [342, 196, 5, 64, "#FFC94D"], [318, 232, 8, 18, "#FFC2D4"],
+    [24, 304, 6, 74, "#FFC94D"], [338, 318, 7, -18, "#FFFFFF"], [40, 396, 8, 38, "#FF8FB1"], [324, 408, 6, -70, "#FFC94D"],
+    [20, 474, 7, 16, "#FFFFFF"], [342, 490, 8, -36, "#FF8FB1"], [100, 96, 4, 54, "#FFE3EC"], [262, 100, 5, -12, "#FFC2D4"],
+  ].forEach((q) => { s += petal(...q); });
+  return s + decoFlower(36, 128, 13, 8, "#FFFFFF", "#FFC94D", 0.9) + decoFlower(330, 270, 11, 30, "#FFFFFF", "#FFC94D", 0.85) + "</svg>";
+}
+// A sprinkle of petals around the in-game word art.
+const sprinkle = () => `<svg class="spr" width="360" height="100" viewBox="0 0 360 100">` +
+  petal(44, 10, 6, -30, "#FF8FB1") + petal(318, 8, 7, 36, "#FFC94D") + petal(22, 58, 5, 62, "#FFC94D") +
+  petal(340, 64, 6, -48, "#FF8FB1") + petal(112, 92, 5, 20, "#FFB3CA") + petal(258, 94, 5, -24, "#FFC94D") +
+  decoFlower(300, 90, 9, 10, "#FF8FB1", "#FFC94D") + decoFlower(62, 86, 8, 30, "#FFB3CA", "#FFC94D") + "</svg>";
 
 function statusBar(dark) {
   const c = dark ? "#fff" : P.ink;
   return `<div class="sb" style="color:${c}"><span>9:41</span><span class="sbi"><i></i><i></i><b></b></span></div>`;
 }
+const vars = (pal) => { const T = theme(pal); return `--t:${T.t};--b:${T.b};--acc:${T.acc};--accl:${T.line};--accr:${T.rgbs};--rim:${T.rim};--celt:${T.celTop};--deep:${T.deep}`; };
+// o: pal (garden), zoom, darkBar (white status bar), cel (full-screen celebration in the garden's colour).
 function phone(inner, o = {}) {
-  const [t, b, acc] = G[o.pal || "MEADOW"];
-  return `<div class="ph" style="zoom:${o.zoom || 0.6}"><div class="scr" style="--t:${t};--b:${b};--acc:${acc}">` +
-    `${statusBar(o.darkBar)}${inner}<div class="gest"></div></div></div>`;
+  return `<div class="ph" style="zoom:${o.zoom || 0.6}"><div class="scr${o.cel ? " cel" : ""}" style="${vars(o.pal)}">` +
+    `${statusBar(o.darkBar || o.cel)}${inner}<div class="gest"></div></div></div>`;
 }
 function tablet(inner, o = {}) {
-  const [t, b, acc] = G[o.pal || "MEADOW"];
-  return `<div class="tab" style="zoom:${o.zoom || 0.5}"><div class="tscr" style="--t:${t};--b:${b};--acc:${acc}">${inner}</div></div>`;
+  return `<div class="tab" style="zoom:${o.zoom || 0.5}"><div class="tscr" style="${vars(o.pal)}">${inner}</div></div>`;
 }
 function nav(active) {
   const items = [["home", "Home"], ["garden", "Gardens"], ["cal", "Calendar"], ["trophy", "Quests"], ["shop", "Shop"]];
   return `<div class="nav">${items.map(([i, l]) => `<div class="ni${l === active ? " on" : ""}"><span>${ic(i, 24)}</span>${l}</div>`).join("")}</div>`;
+}
+// Game top bar and status row. o: level, sub (garden line), left (arrows left), hearts (html), right (chip html).
+function hud(o) {
+  return `<div class="tb"><span class="ib">${ic("back", 26, "currentColor", 2.6)}</span>` +
+    `<div class="tt"><div class="lv">${o.level}</div><div class="gd">${miniFlower(14)}${o.sub}</div></div>` +
+    `<span class="ib">${ic("gear", 26, "currentColor", 2.2)}</span></div>` +
+    `<div class="hst"><span class="chip"><span class="ag">${arrowGlyph(20, "currentColor")}</span>${o.left} left</span>${o.hearts}${o.right || "<span></span>"}</div>`;
+}
+const chainChip = (n) => n > 0 ? `<span class="chip hot">${miniFlower(16, "#fff", "#FFC94D")}Chain ×${n}</span>`
+  : `<span class="chip off">${miniFlower(16, P.dot, "#D5DAE4")}Chain ×0</span>`;
+// Round game buttons with labels. o: badge (hints left), on (hint highlighted), restart (default true).
+function dock(o = {}) {
+  return `<div class="dk"><div class="dbt${o.on ? " on" : ""}"><span class="c">${ic("bulb", 28, "currentColor", 2.2)}<em>${o.badge ?? 3}</em></span>Hint</div>` +
+    `<div class="dbt"><span class="c">${ic("grid", 28, "currentColor", 2.2)}</span>Grid</div>` +
+    (o.restart === false ? "" : `<div class="dbt"><span class="c">${ic("restart", 26, "currentColor", 2.3)}</span>Restart</div>`) + "</div>";
 }
 const pill = (icon, text, color) => `<span class="pill">${icon ? ic(icon, 20, color) : ""}${text}</span>`;
 const btn = (text, kind = "", icon = "") => `<div class="btn ${kind}">${icon ? ic(icon, 22) : ""}${text}</div>`;
@@ -224,58 +404,103 @@ td b{font-weight:700}
 .trip{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
 .trip .box{padding:8px 11px}.trip h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
 .trip li,.trip p{font-size:11px}
-/* screens */
+/* screens: design v2 (B, bloom identity) */
 .screens{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
 .scol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .cap{margin-top:7px;width:100%}.cap h3{text-align:left}.cap li{font-size:10.6px}
 .ph{width:380px;height:820px;border-radius:54px;background:#151B2C;padding:10px;box-shadow:0 22px 48px rgba(29,42,77,.28);flex:none}
 .scr{width:360px;height:800px;border-radius:45px;overflow:hidden;position:relative;background:linear-gradient(180deg,var(--t),var(--b) 55%);font:400 16px/1.35 Inter,Roboto,sans-serif;color:${P.ink}}
+.scr.cel{background:linear-gradient(180deg,var(--celt) 0%,var(--acc) 40%,var(--deep) 100%);color:#fff}
 .tab{width:1300px;height:820px;border-radius:44px;background:#151B2C;padding:10px;box-shadow:0 22px 48px rgba(29,42,77,.28);flex:none}
 .tscr{width:1280px;height:800px;border-radius:36px;overflow:hidden;position:relative;background:linear-gradient(180deg,var(--t),var(--b) 60%);font:400 16px/1.35 Inter,sans-serif;color:${P.ink}}
-.sb{height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0;font:600 14px Inter}
+.sb{height:36px;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0;font:600 14px Inter;position:relative;z-index:6}
 .sbi{display:flex;gap:6px;align-items:center}.sbi i{width:14px;height:11px;border-radius:2px;background:currentColor;opacity:.85}.sbi b{width:22px;height:11px;border-radius:3px;border:2px solid currentColor}
-.gest{position:absolute;bottom:8px;left:50%;width:124px;height:5px;margin-left:-62px;border-radius:3px;background:${P.ink};opacity:.8}
+.gest{position:absolute;bottom:8px;left:50%;width:124px;height:5px;margin-left:-62px;border-radius:3px;background:${P.ink};opacity:.8;z-index:6}
+.cel .gest{background:#fff;opacity:.85}
 .pad{padding:8px 20px 0}
 .row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
-.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:#fff;border:1px solid ${P.border};font:700 15px Inter;box-shadow:0 1px 3px rgba(29,42,77,.06)}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px 0 9px;border-radius:20px;background:#fff;border:1px solid var(--accl);font:800 15px Inter;box-shadow:0 2px 6px rgba(var(--accr),.08)}
 .ibtn{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--acc)}
-.card{background:#fff;border:1px solid ${P.border};border-radius:24px;padding:16px;box-shadow:0 2px 10px rgba(29,42,77,.05)}
+.card{background:#fff;border:1px solid var(--accl);border-radius:24px;padding:16px;box-shadow:0 1px 2px rgba(29,42,77,.05),0 12px 28px rgba(var(--accr),.10)}
 .k2{font:800 12px/1 Inter;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
-.t1{font:850 28px/1.1 Nunito}.t2{font:800 20px/1.2 Nunito}.t3{font:700 16px/1.25 Inter}.sub{font-size:14px;color:${P.text2}}
-.btn{height:56px;border-radius:28px;background:var(--acc);color:#fff;font:800 18px Inter;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.s{background:${P.soft};color:${P.ink};height:48px;font-size:16px}
-.btn.g{background:transparent;color:${P.text2};height:48px;font-size:16px}
-.btn.o{background:#fff;color:var(--acc);border:2px solid var(--acc);height:48px;font-size:16px}
+.t1{font:900 28px/1.1 Nunito}.t2{font:900 20px/1.2 Nunito}.t3{font:700 16px/1.25 Inter}.sub{font-size:14px;color:${P.text2}}
+.btn{height:56px;border-radius:28px;background:var(--acc);color:#fff;font:800 18px Inter;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px rgba(var(--accr),.28)}
+.btn.s{background:#fff;color:${P.ink};border:1px solid var(--accl);height:48px;font-size:16px;box-shadow:0 2px 6px rgba(var(--accr),.08)}
+.btn.g{background:transparent;color:${P.text2};height:48px;font-size:16px;box-shadow:none}
+.btn.o{background:#fff;color:var(--acc);border:2px solid var(--acc);height:48px;font-size:16px;box-shadow:none}
+.btn.w{background:#fff;color:var(--acc);height:58px;font-size:19px;box-shadow:0 10px 22px rgba(8,28,92,.32)}
+.btn.tr{background:rgba(255,255,255,.14);color:#fff;height:48px;font-size:16px;box-shadow:none}
 .bar{height:10px;border-radius:5px;background:${P.border};overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
-.chipp{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid ${P.border};font:800 16px Inter}
-.nav{position:absolute;left:0;right:0;bottom:0;height:96px;padding:8px 6px 26px;background:#fff;border-top:1px solid ${P.border};display:flex;justify-content:space-around}
+.nav{position:absolute;left:0;right:0;bottom:0;height:96px;padding:8px 6px 26px;background:#fff;border-top:1px solid var(--accl);display:flex;justify-content:space-around;box-shadow:0 -6px 18px rgba(var(--accr),.06)}
 .ni{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12.5px Inter;color:${P.text2};width:68px}
 .ni span{width:60px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
-.ni.on{color:var(--acc)}.ni.on span{background:color-mix(in srgb,var(--acc) 14%,#fff)}
-.dock{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:40px}
-.db{display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px Inter;color:${P.text2};position:relative}
-.db span{width:64px;height:64px;border-radius:32px;background:#fff;box-shadow:0 3px 10px rgba(29,42,77,.12);display:flex;align-items:center;justify-content:center;color:var(--acc)}
-.db.on span{background:var(--acc);color:#fff}
-.db em{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:#fff;font:800 13px/26px Inter;text-align:center;font-style:normal;border:2px solid #fff}
-.db.glow span{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 18%,transparent),0 0 0 16px color-mix(in srgb,var(--acc) 8%,transparent)}
-.scrim{position:absolute;inset:0;background:rgba(29,42,77,.55)}
-.sheet{position:absolute;left:18px;right:18px;background:#fff;border-radius:30px;padding:18px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(29,42,77,.3)}
-.stars{display:inline-flex;gap:3px}.hearts{display:inline-flex;gap:4px;align-items:center}
-.hb{position:relative;display:inline-flex}.hb i{position:absolute;left:46%;top:8%;width:3px;height:80%;background:#fff;transform:rotate(14deg)}
+.ni.on{color:var(--acc);font-weight:800}.ni.on span{background:rgba(var(--accr),.12)}
+/* game HUD */
+.tb{position:relative;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.ib{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.ag{display:flex;color:var(--acc)}
+.tt{text-align:center}.lv{font:900 24px/1.1 Nunito;color:${P.ink}}
+.gd{display:inline-flex;align-items:center;gap:5px;font:700 14px/1.3 Inter;color:var(--rim);margin-top:2px}
+.hst{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 10px 0;height:50px}
+.hst>:first-child{justify-self:start}.hst>:last-child{justify-self:end}
+.chip{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 11px 0 9px;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(var(--accr),.13),0 1px 2px rgba(29,42,77,.05);font:800 16px Inter;color:${P.ink};white-space:nowrap}
+.chip.hot{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 4px rgba(var(--accr),.14),0 6px 14px rgba(var(--accr),.32)}
+.chip.off{color:${P.text2}}
+.hrow{display:inline-flex;gap:4px;align-items:center}
+.bc{position:absolute;left:12px;right:12px;background:#fff;border-radius:24px;border:1px solid var(--accl);box-shadow:0 1px 2px rgba(29,42,77,.06),0 14px 34px rgba(var(--accr),.13);display:flex;justify-content:center}
+.waf{position:absolute;left:0;right:0;display:flex;justify-content:center;z-index:3}
+.waf .wa{filter:drop-shadow(0 5px 9px rgba(29,42,77,.22))}
+.spr{position:absolute;left:0;top:-14px}
+.coach{position:absolute;left:24px;right:24px;display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--acc);border-radius:20px;padding:10px 14px;box-shadow:0 8px 20px rgba(var(--accr),.16);font:500 16px/1.3 Inter;z-index:3}
+.tipp{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:#fff;color:var(--acc);font:700 15px Inter;box-shadow:0 4px 12px rgba(var(--accr),.16)}
+.tipp b{color:${P.ink};font-weight:700}
+.dk{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:34px}
+.dbt{display:flex;flex-direction:column;align-items:center;gap:8px;font:600 14px/1 Inter;color:${P.text2}}
+.dbt .c{position:relative;width:64px;height:64px;border-radius:32px;color:var(--acc);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(var(--accr),.16),0 1px 2px rgba(29,42,77,.08)}
+.dbt em{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--acc);color:#fff;font:800 14px/22px Inter;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(var(--accr),.35)}
+.dbt.on{color:var(--acc);font-weight:800}
+.dbt.on .c{box-shadow:inset 0 0 0 3px var(--acc),0 0 0 8px rgba(var(--accr),.13),0 0 0 16px rgba(var(--accr),.06),0 8px 20px rgba(var(--accr),.28)}
+/* celebration (cleared board, garden complete) */
+.lay{position:absolute;left:0;top:0;pointer-events:none}
+.crow{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;z-index:2}
+.chip3{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:rgba(8,28,92,.2);border:1px solid rgba(255,255,255,.28);font:700 14px Inter;color:#fff}
+.cel .wa{filter:drop-shadow(0 6px 10px rgba(10,30,60,.3))}
+.cel .chip3,.cel .sl3,.cel .cbt,.cel .sec span,.cel .amt,.cel .x2,.cel .t2,.cel .sub{text-shadow:0 1px 2px rgba(5,20,40,.35)}
+.sl3{font:600 16px/24px Inter;color:#fff;gap:6px}
+.tro{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border-radius:24px;padding:8px;box-shadow:0 18px 40px rgba(8,28,60,.4);z-index:2}
+.rw{position:absolute;left:12px;right:12px;border-radius:22px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);padding:6px 14px 12px;z-index:2}
+.r1{display:flex;align-items:center;gap:8px;height:52px}
+.amt{font:900 30px/1 Nunito;color:#fff}
+.nb{height:26px;padding:0 9px;border-radius:13px;background:#FFC94D;color:#4A3000;font:800 14px/26px Inter;white-space:nowrap}
+.x2{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 14px 0 11px;border-radius:24px;border:2px solid rgba(255,255,255,.8);color:#fff;font:800 15px Inter;white-space:nowrap}
+.r2{display:flex;align-items:center;gap:10px;margin-top:4px}
+.cb{flex:1}
+.cbt{display:flex;justify-content:space-between;align-items:center;font:700 14px/1 Inter;color:#fff;margin-bottom:7px}
+.cbt b{font-weight:600;opacity:.85}
+.bar3{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar3 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FFD866,#FFB400)}
+.nx{position:absolute;left:24px;right:24px;height:58px;border-radius:29px;background:#fff;color:var(--acc);font:800 19px Inter;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 22px rgba(8,28,60,.32);z-index:2}
+.sec{position:absolute;left:24px;right:24px;height:48px;display:flex;gap:12px;z-index:2}
+.sec span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:24px;background:rgba(255,255,255,.12);color:#fff;font:700 16px Inter}
+/* sheets, lists, tiles */
+.scrim{position:absolute;inset:0;background:rgba(29,42,77,.5);z-index:4}
+.sheet{position:absolute;left:16px;right:16px;background:#fff;border-radius:32px;padding:18px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(29,42,77,.3);z-index:5}
+.stars{display:inline-flex;gap:3px}
 .tg{width:52px;height:32px;border-radius:16px;background:${P.border};position:relative;display:inline-block;flex:none}
 .tg i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .tg.on{background:var(--acc)}.tg.on i{left:24px}
-.srow{display:flex;align-items:center;gap:14px;height:56px;padding:0 4px;border-bottom:1px solid ${P.border};font:500 16px Inter}
+.srow{display:flex;align-items:center;gap:14px;height:56px;padding:0 4px;border-bottom:1px solid var(--accl);font:500 16px Inter}
 .srow .ic{color:${P.text2}}.srow .l{flex:1}
 .new{font:800 10px/1 Inter;color:#fff;background:${P.heart};border-radius:8px;padding:3px 6px;margin-left:6px;vertical-align:2px}
-.seg{display:flex;background:${P.soft};border-radius:24px;padding:4px;height:48px}.seg div{flex:1;border-radius:20px;display:flex;align-items:center;justify-content:center;font:700 15px Inter;color:${P.text2}}.seg .on{background:#fff;color:${P.ink};box-shadow:0 1px 4px rgba(29,42,77,.12)}
+.seg{display:flex;background:rgba(var(--accr),.08);border-radius:24px;padding:4px;height:48px}.seg div{flex:1;border-radius:20px;display:flex;align-items:center;justify-content:center;font:700 15px Inter;color:${P.text2}}.seg .on{background:#fff;color:${P.ink};box-shadow:0 2px 6px rgba(var(--accr),.16)}
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tile{height:52px;border-radius:14px;border:1.5px solid ${P.border};background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 15px Inter}
+.tile{height:52px;border-radius:16px;border:1px solid var(--accl);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 15px Inter;box-shadow:0 2px 6px rgba(var(--accr),.06)}
 .tile .stars{gap:0}.tile .stars .ic{width:9px;height:9px}
-.tile.cur{background:var(--acc);color:#fff;border-color:var(--acc)}.tile.lk{color:${P.dot};background:transparent}
+.tile.cur{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 0 0 4px rgba(var(--accr),.14),0 6px 14px rgba(var(--accr),.3)}.tile.lk{color:${P.dot};background:transparent;box-shadow:none}
 .wa{display:block;overflow:visible}
 .notif{background:#fff;border-radius:22px;padding:12px 16px;box-shadow:0 4px 14px rgba(29,42,77,.12);display:flex;gap:12px;align-items:flex-start;font-size:14px}
 .notif .ai{width:36px;height:36px;border-radius:10px;background:#237A4B;flex:none;display:flex;align-items:center;justify-content:center}
 `;
 
-module.exports = { P, G, STYLES, ic, flower, board, wordArt, stars, hearts, ring, phone, tablet, nav, pill, btn, bar, toggle, CSS };
+module.exports = { P, G, STYLES, theme, mix, ic, flower, miniFlower, arrowGlyph, petal, decoFlower, board, wordArt, stars, starMini,
+  starBig, starArc, hearts, chest, ring, burst, sprinkle, phone, tablet, nav, hud, chainChip, dock, pill, btn, bar, toggle, CSS };
