@@ -53,3 +53,8 @@ Created 19 Oct 2026.
   and pushed in the same session, with the code branch. See README.
 - Current build: 4 (1.0.0, versionCode 4) on branch `release/2026-10-20-line-arrows`; drafts on internal and
   closed testing; build 1 live there. Next free versionCode: 5.
+
+## 6. Current State (`Dec 6, 2026 · 10:30 IST`) & Claude Handoff
+- **START HERE FOR CLAUDE:** Read [`09-CLAUDE-HANDOFF-CHECKLIST.md`](09-CLAUDE-HANDOFF-CHECKLIST.md) (synced across `arrowbloom-notes`, `blockbloom-notes`, `BlockBloom`, and `ArrowBloom`).
+- **Closed Alpha (`release/2026-10-20-line-arrows`):** `1.0.1 (5)` (`vc5`, `VIBRATE`-only offline, zero SDKs) is `completed` on `internal` + `alpha` with **`12/12` testers at `7/14` continuous days** (`~Dec 12` **Apply for production**). Never add SDKs to this branch before Production approval (`Incident #AB-001`).
+- **`1.1.0` Dev (`feat/v1.1-engagement-upgrade`):** Full-SDK build (`86c37cb`) with `AB-BUG-01` JIT ads & `AB-BUG-03` `6`-locale translations fixed; now unlocked for **`AB-BUG-02` whole-app UI/UX redesign** + `AB-BUG-05` fixes (`versionCode >= 6` post-`~Dec 12`).
