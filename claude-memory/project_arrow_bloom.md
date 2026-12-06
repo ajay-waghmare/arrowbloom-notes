@@ -24,6 +24,8 @@ bump back + lose a heart; 0 hearts = same board again. Stars (build 3): up to 5 
 every hint used costs one, a clear keeps at least 1; Perfect = 5. Difficulty chip = solve depth
 (Easy ≤3, Normal ≤6, Hard ≤8, Expert). Shapes every 5th level (heart/flower/diamond/circle); Daily shape varies.
 
+* **Next / S0 Store Media (`Dec 6, 17:32 IST` — `release/2026-10-20-line-arrows`):** `S0 (AB-BUG-04)` complete for Claude review under `evidence/1.0.1/S0/`: `4` x 7-inch (`1080x1920`) + `4` x 10-inch (`1440x2560`) tablet PNGs framed with `--dry-run` `4/4 + 4/4` `HTTP 200` passing (phone set unchanged, negative validator rejections verified, `0` app/Gradle/manifest diffs), plus `13.20 s` `1920x1080` `60 fps` promo MP4 (kept outside git in Downloads) & `video-frames.png`. Held Step 5 live Play commit (`upload-list-after.txt`) pending Ajay's `"go"` on `contact-7in.png`/`contact-10in.png` & YouTube video link. Android 15/16 `3` advisories documented (`known, fixed in 1.1.0 S8`).
+
 **Where it lives on this laptop**
 - Worktree `D:\DevTools\ArrowBloom-pub`, branch **`release/2026-10-20-line-arrows`** (90e7c4f build 2,
   fc3298c play-stage-draft.js, f628361 build 3 = five stars, 365d71a build 4 = slimmer arrows), cut from `release/2026-10-20` (build 1, 1a0d894/659746c/63bfd87). Pushed.
