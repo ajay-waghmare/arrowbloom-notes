@@ -189,7 +189,7 @@ Accessibility and honesty check, each image and frame against the real 1.0.1 bui
 
 ## 10. Done when
 
-- [ ] 4 seven-inch and 4 ten-inch images are framed and on the en-US listing (`--list` shows 4 + 4), and the phone set, icon and feature graphic are unchanged.
+- [ ] The six reviewed phone images, 4 seven-inch and 4 ten-inch images are on the en-US listing (`--list` shows 6 + 4 + 4), the en-US text is the reviewed one, and the icon and feature graphic are unchanged (reviews 1 to 3).
 - [ ] The 13 s video meets 3.2, its README is committed, and Ajay has the MP4.
 - [ ] No file under `app/` and no Gradle or manifest file changed: `git diff --stat` on the release branch shows only `tools/`, `store/` and `evidence/`.
 - [ ] A journal entry is in both repos, with the advisory note, and everything is pushed.
