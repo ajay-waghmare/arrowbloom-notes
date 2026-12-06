@@ -458,5 +458,5 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S6/`:
 | Removing the tier text hides the tier number. | **Accept: the garden number and name carry progress in B.** |
 | Archive days before 20 Oct 2026 do not exist. | **The grid starts at the epoch month; earlier days are not tappable.** |
 
-When this spec is done, tell Claude: "S6 ready for Claude's review", with the branch, the commit(s) and the evidence
-folder.
+When this spec is done, run the self-check ([`SELF-CHECK.md`](SELF-CHECK.md)), write it to `reviews/S6-self-check.md`, and tell
+Ajay: "S6 done, self-check passed", with the branch, the commit(s), the evidence folder and the self-check file.

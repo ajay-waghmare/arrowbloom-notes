@@ -300,6 +300,7 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S5/`:
 | 3. Renaming "combo" in achievements may confuse players who earned "10× Combo". | **Rename; the achievement ids do not change, so nothing is lost.** |
 | 4. The idle glow could feel like nagging. | **It is silent, on one button, and stops on any tap (F3: "help without nagging").** |
 | 5. A toast above an overlay can cover the celebration's buttons. | **Offset rules in 3.2 keep it above the dock area; S7 checks its own layout with a toast showing.** |
-| 6. Buttons without labels (direction A) are harder for some players. | **Follow A: icons only, each with a content description. If testers miss what # does, Claude adds one coach line (S4) at review.** |
+| 6. Buttons without labels (direction A) are harder for some players. | **Follow A: icons only, each with a content description. If testers miss what # does, one coach line (S4) is added, on Ajay's word.** |
 
-When this spec is done, tell Claude: "S5 ready for Claude's review", with the branch, the commit and the evidence folder.
+When this spec is done, run the self-check ([`SELF-CHECK.md`](SELF-CHECK.md)), write it to `reviews/S5-self-check.md`, and tell
+Ajay: "S5 done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.

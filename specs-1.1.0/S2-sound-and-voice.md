@@ -344,7 +344,8 @@ Also check:
 - [ ] `AllStringsTranslatedTest` is green, lint shows 0 errors, and the R8 release build is OK. The clips are not stripped: check the `res/raw` keep rules.
 - [ ] The evidence in 9 is saved.
 - [ ] Journal entry written and pushed.
-- [ ] You told Ajay: "S2 ready for Claude's review, and three voice samples to pick from".
+- [ ] The self-check ([`SELF-CHECK.md`](SELF-CHECK.md)) passed and is in `reviews/S2-self-check.md`, and you told Ajay: "S2 done,
+  self-check passed, and three voice samples to pick from".
 
 ## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 

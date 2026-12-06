@@ -402,4 +402,5 @@ Emulator (Pixel 8 AVD, API 35), a fresh install of the debug build. Save under `
 | The wordmark changes from "ARROW BLOOM" capitals to "Arrow Bloom". | **Follow the approved design (A); store graphics are not changed by this spec.** |
 | Word art "Nice!" on the hero is English in every language (D4). | **As approved; the caption text is translated.** |
 
-When this spec is done, tell Claude: "S4 ready for Claude's review", with the branch, the commit and the evidence folder.
+When this spec is done, run the self-check ([`SELF-CHECK.md`](SELF-CHECK.md)), write it to `reviews/S4-self-check.md`, and tell
+Ajay: "S4 done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.

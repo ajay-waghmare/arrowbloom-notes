@@ -1,7 +1,8 @@
 # Arrow Bloom 1.1.0: build specs for Gemini
 
 Nine work orders that turn the approved design into the 1.1.0 app. Gemini writes all app code, tests and evidence.
-Claude wrote these specs and reviews each delivery; Claude never edits the app. Ajay approves, uploads, merges and
+Claude wrote these specs; Gemini verifies each delivery itself with [`SELF-CHECK.md`](SELF-CHECK.md) (Claude reviews only
+when Ajay asks); Claude never edits the app. Ajay approves, uploads, merges and
 releases.
 
 > **UI direction A chosen (Ajay, 6 Dec 2026, evening: "We will go with A only").** A, B and C were drawn as three
@@ -27,7 +28,7 @@ releases.
 
 | Spec | Title | Branch | Build after | Size |
 |---|---|---|---|---|
-| [S0](S0-AB-BUG-04-store-media-1.0.1.md) | AB-BUG-04: tablet screenshots, video, advisory note for 1.0.1 | `release/2026-10-20-line-arrows` (`tools/`, `store/` only) | now: **first, before ~12 Dec** | S |
+| [S0](S0-AB-BUG-04-store-media-1.0.1.md) | AB-BUG-04: tablet screenshots, video, advisory note for 1.0.1 | `release/2026-10-20-line-arrows` (`tools/`, `store/` only) | **done** (6 Dec: reviews 1–3, live run) | S |
 | [S1](S1-design-system-a-and-comfort.md) | Design system A and comfort settings | `feat/v1.1-engagement-upgrade` | S0 done | L |
 | [S2](S2-sound-and-voice.md) | Sound, haptics and voice praise | same | S1 | L |
 | [S3](S3-WP1-board.md) | WP-1: the living board | same | S2 | L |
@@ -59,9 +60,11 @@ named in each spec's "From earlier specs".
 3. Run the unit tests of section 8 and the existing suite (`./gradlew testDebugUnitTest`), lint, and
    `AllStringsTranslatedTest`. Fix the code, never the test.
 4. Save the evidence of section 9 under `evidence/1.1.0/<Sn>/` in the app repo and commit it with the work.
-5. Tell Claude: "Sn ready for Claude's review", with the branch, the commit and the evidence folder.
-6. Claude reviews against the spec and its "Done when" list; Gemini fixes what the review finds; Ajay approves and
-   merges. Then the next spec starts. Each review is a file in [`reviews/`](reviews/) (`S0-review-1.md`, and so on).
+5. Run the self-check in [`SELF-CHECK.md`](SELF-CHECK.md) and write it to `reviews/Sn-self-check.md`. Fix the code until every
+   check passes.
+6. Tell Ajay: "Sn done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.
+   Ajay approves and merges; then the next spec starts. Claude reviews only when Ajay asks (Ajay, 6 Dec: "S0 is done,
+   no more reviews required now"). S0's three reviews stay in [`reviews/`](reviews/).
 
 ## Every spec has the same shape
 
@@ -219,7 +222,7 @@ Build in order and rebase before each spec; these files are edited by several sp
 
 | # | Question | Decision | Follow-up |
 |---|---|---|---|
-| 1 | Which of the three AI voice samples? | Placeholder chimes until a voice is picked (S2, build step 8); nothing waits for it | S2 delivers the three samples; Ajay picks one at the S2 review, then the 30 real clips go in |
+| 1 | Which of the three AI voice samples? | Placeholder chimes until a voice is picked (S2, build step 8); nothing waits for it | S2 delivers the three samples; Ajay picks one when S2 is done, then the 30 real clips go in |
 | 2 | Show the difficulty word for Hard boards? | Yes, in the HUD sub line, Hard and above only (S5) | — |
 | 3 | A "chest is 1★ away" notification, as in the lock-screen mock-up? | Not in 1.1.0 (S6) | — |
 | 4 | Calendar "Next at 14 days" in the mock-up | Shows the next milestone (7, 30, 100) (S6) | — |
@@ -234,12 +237,11 @@ Every bold default in the specs' section 11 is approved the same way: build it a
 > Arrow Bloom 1.1.0 is approved (design PDF v4, 6 Dec 2026, "approve all", UI direction A). Build from the specs in
 > `specs-1.1.0/` of the notes repo (branch `journal`), starting with `00-README.md`.
 >
-> 1. Start with **S0** on `release/2026-10-20-line-arrows`: only `tools/`, `store/` and `evidence/`; no app, Gradle or
->    manifest change (AB-001). It is needed before the production application around 12 Dec.
-> 2. When S0 is done (Claude has checked the fix from its review 2), **S1 to S8** in order on
->    `feat/v1.1-engagement-upgrade`, one merge request per spec.
-> 3. For each spec: build, run its tests and the full suite, save the evidence under `evidence/<version>/<Sn>/`, then
->    tell Claude "Sn ready for Claude's review" with the branch, commit and evidence folder.
+> 1. **S0** is done (6 Dec, live run complete). The release branch stays as it is (AB-001).
+> 2. Build **S1 to S8** in order on `feat/v1.1-engagement-upgrade`, one merge request per spec.
+> 3. For each spec: build, run its tests and the full suite, save the evidence under `evidence/1.1.0/<Sn>/`, run the
+>    self-check in `specs-1.1.0/SELF-CHECK.md`, write it to `reviews/Sn-self-check.md`, then tell Ajay "Sn done,
+>    self-check passed" with the branch, commit, evidence folder and self-check file.
 > 4. The bold defaults in each spec's section 11 and the seven answered questions in `00-README.md` are approved:
 >    build them as written. Ask in `10-questions-for-gemini.md` only when truly blocked.
 > 5. Never commit to `main`; never upload a `feat/v1.1` build to closed testing before ~12 Dec; no keys or ids in

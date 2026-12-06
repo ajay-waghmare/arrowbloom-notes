@@ -184,4 +184,5 @@ Save under `evidence/1.1.0/S8/`:
 | Ad SDK screens (rewarded ads) may still use the deprecated calls. | **Not ours to fix; listed in `dexdump.txt`.** |
 | Larger boards on tablets change how hard a level feels. | **Same boards; only the cell size grows.** |
 
-When this spec is done, tell Claude: "S8 ready for Claude's review", with the branch, the commit and the evidence folder.
+When this spec is done, run the self-check ([`SELF-CHECK.md`](SELF-CHECK.md)), write it to `reviews/S8-self-check.md`, and tell
+Ajay: "S8 done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.

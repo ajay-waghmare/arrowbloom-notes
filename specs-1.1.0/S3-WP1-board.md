@@ -271,7 +271,8 @@ Accessibility checks:
 - [ ] Lint shows 0 errors, `AllStringsTranslatedTest` passes and the R8 release build is OK.
 - [ ] The evidence is saved and shows 60 fps on the endless board.
 - [ ] The journal entry is written and pushed.
-- [ ] You told Ajay: "S3 ready for Claude's review".
+- [ ] The self-check ([`SELF-CHECK.md`](SELF-CHECK.md)) passed and is in `reviews/S3-self-check.md`, and you told Ajay: "S3 done,
+  self-check passed".
 
 ## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 

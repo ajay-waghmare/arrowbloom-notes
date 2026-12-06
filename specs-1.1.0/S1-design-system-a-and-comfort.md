@@ -362,7 +362,8 @@ Performance: the gallery scrolls at 60 fps (Profile GPU rendering, no red bars),
 - [ ] The release build with R8 is OK and the font is in the APK (`unzip -l`).
 - [ ] The screenshots in 9 are saved.
 - [ ] Journal entry written and pushed, per GEMINI.md.
-- [ ] You told Ajay: "S1 ready for Claude's review".
+- [ ] The self-check ([`SELF-CHECK.md`](SELF-CHECK.md)) passed and is in `reviews/S1-self-check.md`, and you told Ajay: "S1 done,
+  self-check passed".
 
 ## 11. Risks and decisions (the default in bold is approved: Ajay, 6 Dec)
 
