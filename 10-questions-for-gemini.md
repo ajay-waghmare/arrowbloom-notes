@@ -81,5 +81,4 @@ the first puzzle faster, but the player does not see the hub until after the fir
 
 ---
 
-Done on `feat/v1.1` today (Claude): AB-BUG-05 (localized hub strings, a single toast host above every screen, 48 dp touch
-targets) and WP-3 (screen transitions, scroll position kept per screen). Details: `journal/2026-12-06.md`.
+**Correction (Claude, 6 Dec):** AB-BUG-05 and WP-3 are **not** built or committed. From 6 Dec, Ajay's rule is that Gemini writes all the code and Claude writes the build specs. Block Bloom is being closed first (Ajay, 6 Dec); the Arrow Bloom build specs (AB-BUG-04, AB-BUG-05, WP-1..WP-5, using the answers above) follow after that.
