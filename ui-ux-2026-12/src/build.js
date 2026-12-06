@@ -377,7 +377,7 @@ pages.push(page("UI v2 · 1 of 2", ACC.ui, "UI v2: board first, in our own garde
   ${box("Never copied", "<p class='small' style='margin:0'>Their captions and wording, level layouts, board shapes, icon, palette and store-screenshot layout (03-COPYRIGHT-AND-DIFFERENTIATION.md).</p>")}
   </div></div>`));
 pages.push(page("UI v2 · 2 of 2", ACC.ui, "The two other directions, and what B borrows from them",
-  "B is chosen; all sixteen screens on pages 18–22 are redrawn in it, with these grafts from A and C. Gemini builds it only after the decisions on page 24 are approved.",
+  "B is chosen and approved (Ajay, 6 Dec). Only B is built: all sixteen screens on pages 18–22 are drawn in it, with these grafts from A and C. A and C stay here as the record of the choice.",
   `<div style="display:flex;gap:16px">
   <div style="flex:1;min-width:0">${img("A", 495)}<h3 style="margin-top:7px">A · Closest to the screenshots</h3>${ul(["Near-white page, the board straight on it, buttons without labels, a blue full-screen clear.", "<b>B borrows:</b> the softest chips and the most open board.", "<b>Not chosen:</b> on the blue Lagoon garden the clear screen reads too close to the other game's."])}</div>
   <div style="flex:1;min-width:0">${img("C", 495)}<h3 style="margin-top:7px">C · Every age</h3>${ul(["One status bar with ‘5 left’, round back and settings buttons, word art above the board, a light clear screen with plain checks.", "<b>B borrows:</b> ‘Excellent!’ above the board so it never covers an arrow; ‘5 left’; the ‘No hearts lost · No hints’ checks.", "<b>Not chosen:</b> the light clear screen loses the big moment, and the ‘Blocked’ banner puts words on a mistake."])}</div>
