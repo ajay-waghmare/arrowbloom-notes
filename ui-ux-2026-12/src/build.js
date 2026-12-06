@@ -10,7 +10,7 @@ const ACC = { res: G.DUSK[2], flow: G.MEADOW[2], snd: G.DAILY[2], ui: G.LAGOON[2
 let n = 0;
 function page(sec, acc, title, lede, body) {
   n++;
-  return `<section class="page" style="--acc:${acc}"><div class="kick"><span><b>${sec}</b> &nbsp;·&nbsp; Arrow Bloom · flows, sound and UI/UX</span><span>Draft for Ajay's approval · 6 Dec 2026</span></div>` +
+  return `<section class="page" style="--acc:${acc}"><div class="kick"><span><b>${sec}</b> &nbsp;·&nbsp; Arrow Bloom · flows, sound and UI/UX</span><span>Draft v2 for Ajay's approval · 6 Dec 2026</span></div>` +
     `${title ? `<h1>${title}</h1>` : ""}${lede ? `<p class="lede">${lede}</p>` : ""}${body}` +
     `<div class="foot"><span>Claude writes the specs · Gemini builds · Ajay approves. Mock-ups are illustrative; colours are the app's own.</span><span>${n}</span></div></section>`;
 }
@@ -120,14 +120,14 @@ const pages = [];
 // 1. Cover
 n++;
 pages.push(`<section class="page" style="--acc:${ACC.flow};background:linear-gradient(135deg,${G.MEADOW[0]},${P.paper} 45%,${G.LAGOON[0]})">
-<div class="kick"><span><b>Arrow Bloom</b> &nbsp;·&nbsp; version 1.1 design</span><span>Draft for Ajay's approval · 6 Dec 2026</span></div>
+<div class="kick"><span><b>Arrow Bloom</b> &nbsp;·&nbsp; version 1.1 design</span><span>Draft v2 for Ajay's approval · 6 Dec 2026</span></div>
 <div style="display:flex;gap:26px;margin-top:16px">
  <div style="flex:1.05">
   <div style="font:900 50px/1 Nunito;margin-top:24px">ARROW <span style="color:${G.MEADOW[2]}">BLOOM</span></div>
   <h1 style="font-size:31px;margin-top:14px">Engaging flows, sound and UI/UX</h1>
   <p class="lede" style="font-size:13.5px;max-width:470px">What keeps players of every age coming back, turned into eleven flows, a voice-praise sound design (“Excellent!”, “Awesome!”, “Fabulous!”) and sixteen screens. Ajay approves. Then Claude writes the build specs and Gemini builds.</p>
-  ${table(["Item", "Value"], [["Builds on", "Handoff checklist sections D–F, Gemini's answers Q1–Q4 (6 Dec), the live app on <i>feat/v1.1</i>"], ["Research", "26 public sources: AARP, ESA, Quantic Foundry, Duolingo, Wordle, Candy Crush audio, store reviews, Google Play and UK ICO rules"], ["Ships in", "1.1.0 (full SDK build). The offline 1.0.1 build is not changed."], ["You decide", "11 decisions on page 24"]], ["24%", "76%"])}
-  <div class="cols c3" style="margin-top:10px">${box("Part 1", "Research and principles<br><span class='small'>pages 3–7</span>")}${box("Part 2", "Eleven flows<br><span class='small'>pages 8–13</span>")}${box("Part 3", "Sound, UI, screens, approval<br><span class='small'>pages 14–25</span>")}</div>
+  ${table(["Item", "Value"], [["Builds on", "Handoff checklist sections D–F, Gemini's answers Q1–Q4 (6 Dec), the live app on <i>feat/v1.1</i>"], ["Research", "26 public sources: AARP, ESA, Quantic Foundry, Duolingo, Wordle, Candy Crush audio, store reviews, Google Play and UK ICO rules"], ["Ships in", "1.1.0 (full SDK build). The offline 1.0.1 build is not changed."], ["You decide", "11 decisions on page 24; the UI direction on pages 25–26 (new in v2)"]], ["24%", "76%"])}
+  <div class="cols c3" style="margin-top:10px">${box("Part 1", "Research and principles<br><span class='small'>pages 3–7</span>")}${box("Part 2", "Eleven flows<br><span class='small'>pages 8–13</span>")}${box("Part 3", "Sound, UI, screens, approval<br><span class='small'>pages 14–27</span>")}</div>
  </div>
  <div style="flex:1;display:flex;gap:12px;align-items:flex-start;justify-content:center;padding-top:4px">
   <div style="margin-top:40px">${S.home().replace('zoom:0.6', 'zoom:0.5')}</div><div>${S.board().replace('zoom:0.6', 'zoom:0.5')}</div><div style="margin-top:56px">${S.outcome().replace('zoom:0.6', 'zoom:0.5')}</div>
@@ -333,7 +333,7 @@ const D = [["D1", "Approve the eleven flows (F1–F11) as the target.", "Approve
   ["D9", "Three new settings: Voice praise, Larger text, Reduce motion.", "Approve", "Rely on system settings only"],
   ["D10", "Ship all of this in 1.1.0 only; the offline 1.0.1 is not ported.", "Approve", "Port to an offline 1.0.2"],
   ["D11", "Keep children out of the Play target audience; design for all ages without child-directed art or voice.", "Approve", "Join Families: certified ad SDKs only, no personalised ads, neutral age screen"]];
-pages.push(page("Approval", ACC.ok, "Eleven decisions for Ajay", "Reply with ‘approve all’ or with the numbers you want changed. Nothing is built before this page is answered.",
+pages.push(page("Approval", ACC.ok, "Eleven decisions for Ajay", "Reply with ‘approve all’ or with the numbers you want changed, plus a UI direction (B, A or C, pages 25–26). Nothing is built before this page is answered.",
   table(["#", "Decision", "Claude recommends", "Alternative", "Ajay"], D.map(([a, b, c, d]) => [`<b>${a}</b>`, b, `<b style="color:${G.MEADOW[2]}">${c}</b>`, d, `<span style="display:inline-block;width:14px;height:14px;border:1.5px solid ${P.text2};border-radius:3px"></span>`]), ["5%", "50%", "11%", "28%", "6%"]) +
   `<div class="cols c3" style="margin-top:10px">${box("Then Claude", `<p>Writes one build spec per work package for Gemini (files, steps, acceptance tests, screenshots to prove it), in the order on page 2, and reviews each build.</p>`, "t")}${box("Then Gemini", `<p>Builds on <i>feat/v1.1-engagement-upgrade</i>, never on main; posts screenshots and test output; answers questions in the notes repo.</p>`, "t")}${box("Ajay", `<p>Approves this document; later merges and releases. Every Play Console step still needs a one-line go.</p>`, "t")}</div>`));
 
@@ -365,6 +365,25 @@ const SRC = [
   ["UK ICO: top tips for games designers (Children's code)", "ico.org.uk/for-organisations/childrens-code-hub/top-tips-for-games-designers-how-to-comply-with-the-children-s-code"],
   ["JMIR mHealth 2023: usability guidelines for older adults (review)", "mhealth.jmir.org/2023/1/e43186"],
   ["JMIR Serious Games 2021: mobile game guidelines for adults 50+", "games.jmir.org/2021/2/e24449"]];
+
+// UI v2 (6 Dec, afternoon): Ajay shared five store screenshots of another arrow game: "keep on similar lines".
+// Three designers drew the same three screens; their renders are in assets/v2. Words only about the other game.
+const img = (v, w) => `<img src="../assets/v2/direction-${v}.png" style="width:${w}px;display:block;border-radius:12px;border:1px solid ${P.border}">`;
+pages.push(page("UI v2 · 1 of 2", ACC.ui, "UI v2: board first, in our own garden colours",
+  "You shared five store screenshots of another arrow game and asked for our UI on similar lines. Three designers drew the same three screens. This is the one I recommend: B, the Arrow Bloom identity.",
+  `<div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:none">${img("B", 700)}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+  ${box("What we take: the genre's best habits", ul(["The board is the hero: arrows and dots only; grid lines stay off until # is tapped.", "A calm top bar (back, Level, settings) over soft chips: arrows left, hearts, chain.", "Big round Hint (with its count), Grid and Restart.", "A tapped arrow lights up with its path; a hint makes the whole arrow glow.", "A bold full-screen moment when the board is cleared."]), "t")}
+  ${box("What stays ours", ul(["The garden's tint and accent on every screen (Lagoon blue here, Meadow green, Sakura pink…).", "Flowers where arrows escaped. On a clear, the board becomes a small garden: a stem along each arrow's path, a flower at its head.", "Word art with the praise voice; stars, coins, the chest; Nunito and Inter."]), "t")}
+  ${box("Never copied", "<p class='small' style='margin:0'>Their captions and wording, level layouts, board shapes, icon, palette and store-screenshot layout (03-COPYRIGHT-AND-DIFFERENTIATION.md).</p>")}
+  </div></div>`));
+pages.push(page("UI v2 · 2 of 2", ACC.ui, "The two other directions, and what B borrows from them",
+  "Reply with B (recommended), A or C. After your choice, Claude redraws all sixteen screens in that style and writes it into Gemini's build spec. Nothing changes in the app before then.",
+  `<div style="display:flex;gap:16px">
+  <div style="flex:1;min-width:0">${img("A", 495)}<h3 style="margin-top:7px">A · Closest to the screenshots</h3>${ul(["Near-white page, the board straight on it, buttons without labels, a blue full-screen clear.", "<b>B borrows:</b> the softest chips and the most open board.", "<b>Not chosen:</b> on the blue Lagoon garden the clear screen reads too close to the other game's."])}</div>
+  <div style="flex:1;min-width:0">${img("C", 495)}<h3 style="margin-top:7px">C · Every age</h3>${ul(["One status bar with ‘5 left’, round back and settings buttons, word art above the board, a light clear screen with plain checks.", "<b>B borrows:</b> ‘Excellent!’ above the board so it never covers an arrow; ‘5 left’; the ‘No hearts lost · No hints’ checks.", "<b>Not chosen:</b> the light clear screen loses the big moment, and the ‘Blocked’ banner puts words on a mistake."])}</div>
+  </div>
+  <div class="box t" style="margin-top:8px"><h3>Build changes for Gemini, checked against the 1.1 code (ArrowCanvas.kt)</h3><p class="small" style="margin:0">Line ends and corners become round (today StrokeCap.Butt and StrokeJoin.Miter); arrowheads grow a little; the line stays at most 5 dp, dots at most 3 dp radius, as today. The board sits on a white card with 24 dp corners over the garden tint. Chips are filled, with no border. The round buttons are 64 dp with labels. The cleared-board garden (stems and flowers) and a full-screen clear in each garden's colour are new.</p></div>`));
+
 pages.push(page("Sources", ACC.res, "Sources", "Read on 6 Dec 2026. AARP, ESA, Duolingo, Google and the ICO are primary sources; vendor blogs and review aggregators are marked as weaker evidence and only used for direction.",
   `<div class="cols c2" style="gap:4px 18px">${SRC.map(([t, u], i) => `<div style="font-size:9.6px;line-height:1.35;padding:2px 0;border-bottom:1px solid ${P.border}"><b>${i + 1}.</b> ${t}<br><span style="color:${P.text2}">https://${u}</span></div>`).join("")}</div>
   <p class="small" style="margin-top:8px">Internal inputs: 09-CLAUDE-HANDOFF-CHECKLIST.md (sections D–F), 10-questions-for-gemini.md (Q1–Q4), 03-COPYRIGHT-AND-DIFFERENTIATION.md, and the live app on feat/v1.1-engagement-upgrade (colours, styles, quests, settings).</p>`));
