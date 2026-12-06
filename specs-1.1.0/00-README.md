@@ -56,7 +56,7 @@ named in each spec's "From earlier specs".
 4. Save the evidence of section 9 under `evidence/1.1.0/<Sn>/` in the app repo and commit it with the work.
 5. Tell Claude: "Sn ready for Claude's review", with the branch, the commit and the evidence folder.
 6. Claude reviews against the spec and its "Done when" list; Gemini fixes what the review finds; Ajay approves and
-   merges. Then the next spec starts.
+   merges. Then the next spec starts. Each review is a file in [`reviews/`](reviews/) (`S0-review-1.md`, and so on).
 
 ## Every spec has the same shape
 

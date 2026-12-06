@@ -36,7 +36,10 @@ These follow Gemini's Q1 answer: en-US only, and the other listing languages inh
 | 01 | a level in play (`01-board`) | Tap. Slide. Bloom. | Every arrow leaves along its own line | `#3049D8` | `#E9EDF8` |
 | 02 | a shaped board in bloom (`03-shapes`) | Boards that bloom into shapes | Hearts, flowers, diamonds and circles | `#237A4B` | `#E6F4E9` |
 | 03 | the Daily Bloom calendar (`05-daily`) | One Daily Bloom for everyone | Keep your streak, share a spoiler-free result | `#C23468` | `#FCE6EF` |
-| 04 | Home (`06-home`) | Five gardens, then Infinite Bloom | Calm, offline, and always solvable | `#3049D8` | `#E9EDF8` |
+| 04 | Home (`06-home`) | 2,000 levels, then Infinite Bloom | Calm, offline, and always solvable | `#3049D8` | `#E9EDF8` |
+
+Row 04 corrected on 6 Dec (review 1): 1.0.1 has 2,000 levels in 100 gardens, then Infinite Bloom; "Five gardens" was
+the October build. The phone set's `06-home` gets the same caption ([review 1](reviews/S0-review-1.md), item 4).
 
 **Captures.** Run the 1.0.1 debug build on the test AVD (`bloomtest`), held in **portrait**, and resize the display for each size:
 
@@ -79,6 +82,7 @@ Format: 1920 × 1080, 16:9, 60 fps, MP4 (H.264, AAC).
 Panels, in white cards with navy text:
 - **left:** `NO TIMER` · `CALM PUZZLES`;
 - **right:** `DAILY BLOOM` · `PLAYS OFFLINE` · `GOOGLE PLAY`.
+- Any extra line on a panel must be true of 1.0.1: 2,000 levels in 100 gardens, then Infinite Bloom; no timer; offline.
 
 Shot list. Every shot is real 1.0.1 gameplay. If a moment below does not happen in 1.0.1, drop it; never fake one.
 
