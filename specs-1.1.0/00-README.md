@@ -4,6 +4,12 @@ Nine work orders that turn the approved design into the 1.1.0 app. Gemini writes
 Claude wrote these specs and reviews each delivery; Claude never edits the app. Ajay approves, uploads, merges and
 releases.
 
+> **Hold (Ajay, 6 Dec 2026, evening): the UI direction is open again.** A, B and C are drawn as three separate
+> files with the same sixteen screens ([`ui-ux-2026-12/directions/`](../ui-ux-2026-12/directions/)); Ajay approves one.
+> Until then **S1–S8 wait** and only S0 (store media on the release branch) goes on. If A or C is chosen, Claude first
+> redraws `img/` and the visual parts of S1, S3, S4, S5, S7 and S8. Flows, sound, D1–D11 and the open-question
+> defaults stay approved.
+
 ## Approval
 
 - **Design:** [Arrow Bloom design PDF v3](../ui-ux-2026-12/ArrowBloom-Flows-Sound-UIUX-2026-12-06.pdf): flows F1–F11,

@@ -129,8 +129,9 @@ function bloom(cx, cy, r, rot, id) {
     `<circle cx="${f(cx - r * 0.09)}" cy="${f(cy - r * 0.1)}" r="${f(r * 0.09)}" fill="#fff" opacity=".75"/></g>`;
 }
 function arrowShape(pts, tip, dx, dy, k, col, headCol) {
-  const [hx, hy] = pts[pts.length - 1], hw = k * 0.25, bx = hx - dx * k * 0.03, by = hy - dy * k * 0.03;
-  return `<path d="${roundPath(pts, k * 0.26)}" fill="none" stroke="${col}" stroke-width="${f(k * 0.15)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+  const g = GEO[DIR];
+  const [hx, hy] = pts[pts.length - 1], hw = k * g.hw, bx = hx - dx * k * 0.03, by = hy - dy * k * 0.03;
+  return `<path d="${roundPath(pts, k * g.bend)}" fill="none" stroke="${col}" stroke-width="${f(k * g.sw)}" stroke-linecap="round" stroke-linejoin="round"/>` +
     `<path d="M${f(tip[0])} ${f(tip[1])}L${f(bx - dy * hw)} ${f(by + dx * hw)}L${f(bx + dy * hw)} ${f(by - dx * hw)}Z" fill="${headCol}" stroke="${headCol}" stroke-width="${f(k * 0.05)}" stroke-linejoin="round"/>`;
 }
 
@@ -143,7 +144,7 @@ function arrowShape(pts, tip, dx, dy, k, col, headCol) {
 function board(o) {
   const k = o.cell || 40, px = o.px ?? o.pad ?? k * 0.5, py = o.py ?? o.pad ?? k * 0.5;
   const W = o.cols * k + 2 * px, H = o.rows * k + 2 * py, id = uid("bd");
-  const acc = o.acc || "#2563EB", ink = o.ink || P.ink, headC = o.head || ink, dot = o.dot || mix(acc, 0.22, "#DCE1EA");
+  const acc = o.acc || "#2563EB", ink = o.ink || P.ink, headC = o.head || ink, dot = o.dot || GEO[DIR].dot || mix(acc, 0.22, "#DCE1EA");
   const C = (q) => [px + (q[0] + 0.5) * k, py + (q[1] + 0.5) * k];
   const live = o.arrows.filter((a) => a.s !== "gone"), gone = o.arrows.filter((a) => a.s === "gone");
   const occ = new Map();
@@ -195,14 +196,15 @@ function board(o) {
       s += `<path d="M0 0C${f(L * 0.3)} ${f(-L * 0.36)} ${f(L * 0.78)} ${f(-L * 0.3)} ${f(L)} 0C${f(L * 0.78)} ${f(L * 0.3)} ${f(L * 0.3)} ${f(L * 0.36)} 0 0Z" fill="${P.leaf}" transform="translate(${f(mx)} ${f(my)}) rotate(${f(ang)})"/>`;
     });
   }
-  gone.forEach((a) => { const h = a.p[a.p.length - 1], [x, y] = C(h); s += bloom(x, y, k * (o.bloomR || 0.37), (h[0] * 29 + h[1] * 47) % 72, id); });
+  gone.forEach((a) => { const h = a.p[a.p.length - 1], [x, y] = C(h); s += bloom(x, y, k * (o.bloomR || GEO[DIR].bloomR), (h[0] * 29 + h[1] * 47) % 72, id); });
   live.forEach((a, i) => {
     const pts = a.p.map(C), [dx, dy] = dirOf(a), [hx, hy] = pts[pts.length - 1];
     const tip = [hx + dx * k * 0.4, hy + dy * k * 0.4];
     if (a.s === "press") {
       s += `<path d="${roundPath(pts.concat([tip]), k * 0.26)}" fill="none" stroke="${acc}" stroke-opacity=".13" stroke-width="${f(k * 0.5)}" stroke-linecap="round" stroke-linejoin="round"/>`;
       const ex = dx > 0 ? px + o.cols * k : dx < 0 ? px : hx, ey = dy > 0 ? py + o.rows * k : dy < 0 ? py : hy;
-      s += `<path d="M${f(tip[0] + dx * k * 0.18)} ${f(tip[1] + dy * k * 0.18)}L${f(ex)} ${f(ey)}" stroke="${acc}" stroke-width="${f(k * 0.075)}" stroke-linecap="round" stroke-dasharray="${f(k * 0.13)} ${f(k * 0.13)}" opacity=".8"/>`;
+      const dash = GEO[DIR].dotted ? `0.1 ${f(k * 0.21)}` : `${f(k * 0.13)} ${f(k * 0.13)}`;
+      s += `<path d="M${f(tip[0] + dx * k * 0.18)} ${f(tip[1] + dy * k * 0.18)}L${f(ex)} ${f(ey)}" stroke="${acc}" stroke-width="${f(k * 0.075)}" stroke-linecap="round" stroke-dasharray="${dash}" opacity=".8"/>`;
       const cx2 = ex + dx * k * 0.36, cy2 = ey + dy * k * 0.36, bx = cx2 - dx * k * 0.17, by = cy2 - dy * k * 0.17;
       s += `<path d="M${f(bx - dy * k * 0.2)} ${f(by + dx * k * 0.2)}L${f(cx2)} ${f(cy2)}L${f(bx + dy * k * 0.2)} ${f(by - dx * k * 0.2)}" fill="none" stroke="${acc}" stroke-width="${f(k * 0.085)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
@@ -327,11 +329,12 @@ function statusBar(dark) {
   const c = dark ? "#fff" : P.ink;
   return `<div class="sb" style="color:${c}"><span>9:41</span><span class="sbi"><i></i><i></i><b></b></span></div>`;
 }
-const vars = (pal) => { const T = theme(pal); return `--t:${T.t};--b:${T.b};--acc:${T.acc};--accl:${T.line};--accr:${T.rgbs};--rim:${T.rim};--celt:${T.celTop};--deep:${T.deep}`; };
+const vars = (pal) => { const T = theme(pal), t = DIR === "A" ? mix(T.t, 0.6) : T.t, b = DIR === "A" ? "#FFFFFF" : T.b; return `--t:${t};--b:${b};--acc:${T.acc};--accl:${T.line};--accr:${T.rgbs};--rim:${T.rim};--celt:${T.celTop};--deep:${T.deep}`; };
 // o: pal (garden), zoom, darkBar (white status bar), cel (full-screen celebration in the garden's colour).
 function phone(inner, o = {}) {
-  return `<div class="ph" style="zoom:${o.zoom || 0.6}"><div class="scr${o.cel ? " cel" : ""}" style="${vars(o.pal)}">` +
-    `${statusBar(o.darkBar || o.cel)}${inner}<div class="gest"></div></div></div>`;
+  const cel = o.cel && DIR !== "C"; // C draws its celebrations light ("cl")
+  return `<div class="ph" style="zoom:${o.zoom || 0.6}"><div class="scr${cel ? " cel" : o.cel ? " cl" : ""}" style="${vars(o.pal)}">` +
+    `${statusBar(o.darkBar || cel)}${inner}<div class="gest"></div></div></div>`;
 }
 function tablet(inner, o = {}) {
   return `<div class="tab" style="zoom:${o.zoom || 0.5}"><div class="tscr" style="${vars(o.pal)}">${inner}</div></div>`;
@@ -342,15 +345,17 @@ function nav(active) {
 }
 // Game top bar and status row. o: level, sub (garden line), left (arrows left), hearts (html), right (chip html).
 function hud(o) {
+  if (DIR !== "B") return hudDir(o);
   return `<div class="tb"><span class="ib">${ic("back", 26, "currentColor", 2.6)}</span>` +
     `<div class="tt"><div class="lv">${o.level}</div><div class="gd">${miniFlower(14)}${o.sub}</div></div>` +
     `<span class="ib">${ic("gear", 26, "currentColor", 2.2)}</span></div>` +
     `<div class="hst"><span class="chip"><span class="ag">${arrowGlyph(20, "currentColor")}</span>${o.left} left</span>${o.hearts}${o.right || "<span></span>"}</div>`;
 }
-const chainChip = (n) => n > 0 ? `<span class="chip hot">${miniFlower(16, "#fff", "#FFC94D")}Chain ×${n}</span>`
+const chainChip = (n) => DIR === "C" ? chainSeg(n) : n > 0 ? `<span class="chip hot">${miniFlower(16, "#fff", "#FFC94D")}Chain ×${n}</span>`
   : `<span class="chip off">${miniFlower(16, P.dot, "#D5DAE4")}Chain ×0</span>`;
 // Round game buttons with labels. o: badge (hints left), on (hint highlighted), restart (default true).
 function dock(o = {}) {
+  if (DIR !== "B") return dockDir(o);
   return `<div class="dk"><div class="dbt${o.on ? " on" : ""}"><span class="c">${ic("bulb", 28, "currentColor", 2.2)}<em>${o.badge ?? 3}</em></span>Hint</div>` +
     `<div class="dbt"><span class="c">${ic("grid", 28, "currentColor", 2.2)}</span>Grid</div>` +
     (o.restart === false ? "" : `<div class="dbt"><span class="c">${ic("restart", 26, "currentColor", 2.3)}</span>Restart</div>`) + "</div>";
@@ -502,5 +507,119 @@ td b{font-weight:700}
 .notif .ai{width:36px;height:36px;border-radius:10px;background:#237A4B;flex:none;display:flex;align-items:center;justify-content:center}
 `;
 
+// ---- Directions A and C (6 Dec 2026, evening). Ajay compares the three UI directions as separate files before he
+// approves one ("PDF is not clear with A, B and C UI/UX"). B stays the default, so the v3 PDF and the spec images
+// render exactly as before; setDir("A" | "C") switches the look (directions.js). Traits follow assets/v2/direction-*.png.
+let DIR = "B";
+const setDir = (d) => { DIR = d; };
+const dir = () => DIR;
+// Arrow geometry in cells: line width, bend radius, half head width, bloom radius; A draws a dotted flight path.
+const GEO = {
+  A: { sw: 0.085, bend: 0.02, hw: 0.2, bloomR: 0.3, dotted: true, dot: "#C5CBD8" },
+  B: { sw: 0.15, bend: 0.26, hw: 0.25, bloomR: 0.37 },
+  C: { sw: 0.115, bend: 0.06, hw: 0.24, bloomR: 0.33, dot: "#C5CBD8" },
+};
+// Word-art colours and rim: B takes the garden's rim; A is orange, C gold with a deep berry rim.
+const waCols = () => DIR === "A" ? ["#FFC98A", "#F25A2C"] : DIR === "C" ? ["#FFE45C", "#FF8A1F"] : [undefined, undefined];
+const rimFor = (pal, cel) => DIR === "A" ? "#B8400E" : DIR === "C" ? "#7D1F3F" : cel ? theme(pal).celRim : theme(pal).rim;
+// A small status item: a chip in A and B, a segment of the status bar in C.
+const tagChip = (text) => DIR === "C" ? `<span class="hs">${text}</span>` : `<span class="chip">${text}</span>`;
+const chainSeg = (n) => n > 0 ? `<span class="hs hot">${miniFlower(16, "#fff", "#FFC94D")}Chain ×${n}</span>`
+  : `<span class="hs off">${miniFlower(16, P.dot, "#D5DAE4")}Chain ${n}</span>`;
+// Top bar and status: A has plain icons and soft chips ("↗ 5"); C has round white buttons and one white status bar.
+function hudDir(o) {
+  const c = DIR === "C";
+  const b = (name, w) => `<span class="ib${c ? " rb" : ""}">${ic(name, c ? 24 : 26, "currentColor", w)}</span>`;
+  const top = `<div class="tb">${b("back", 2.6)}<div class="tt"><div class="lv">${o.level}</div><div class="gd">${o.sub}</div></div>${b("gear", 2.2)}</div>`;
+  if (c) {
+    return top + `<div class="hbar"><span class="hs"><span class="ag">${arrowGlyph(20, "currentColor")}</span><b>${o.left}</b>left</span>` +
+      `<span class="hs">${o.hearts}</span>${o.right || '<span class="hs"></span>'}</div>`;
+  }
+  return top + `<div class="hst"><span class="chip"><span class="ag">${ic("arrows", 20, "currentColor", 2.6)}</span>${o.left}</span>${o.hearts}${o.right || "<span></span>"}</div>`;
+}
+// Game buttons: A has three without labels (Hint, Grid, Restart); C has two with labels (Hint, Grid) over a soft wave,
+// and Restart moves into the settings menu. o.bare leaves the wave out (tablet panel).
+function dockDir(o) {
+  const lab = DIR === "C";
+  const one = (cls, icon, label, badge) => `<div class="dbt${cls}"><span class="c">${icon}${badge === undefined ? "" : `<em>${badge}</em>`}</span>${lab ? label : ""}</div>`;
+  let s = one(o.on ? " on" : "", ic("bulb", 28, "currentColor", 2.2), "Hint", o.badge ?? 3) + one("", ic("grid", 28, "currentColor", 2.2), "Grid");
+  if (!lab && o.restart !== false) s += one("", ic("restart", 26, "currentColor", 2.3), "Restart");
+  const wave = lab && !o.bare ? `<div class="wave"><svg viewBox="0 0 360 130" preserveAspectRatio="none"><path d="M0 28C70 2 130 4 190 22S300 46 360 16V130H0Z" fill="currentColor"/></svg></div>` : "";
+  return wave + `<div class="dk">${s}</div>`;
+}
+// Extra CSS per direction, appended after CSS in that direction's file only.
+const DIRCSS = {
+  A: `
+.bc{background:none;border:0;box-shadow:none}
+.chip{border-radius:12px;background:rgba(var(--accr),.08);box-shadow:none;min-width:100px;justify-content:center}
+.chip.hot{background:var(--acc);box-shadow:0 6px 14px rgba(var(--accr),.28)}
+.chip.off{background:rgba(29,42,77,.05)}
+.gd{color:var(--acc);font-weight:600}
+.dk{gap:36px}
+.card{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(29,42,77,.04),0 8px 22px rgba(var(--accr),.08)}
+.pill{border:0;border-radius:12px;background:rgba(var(--accr),.08);box-shadow:none}
+.tile{border:0;background:rgba(var(--accr),.06);box-shadow:none}.tile.lk{background:transparent}
+.btn.s{border:0;background:rgba(var(--accr),.08);box-shadow:none}
+.nav{border-top:0;box-shadow:0 -1px 0 rgba(29,42,77,.06)}
+.srow{border-bottom-color:rgba(29,42,77,.07)}
+.cel .rw{background:#fff;border:0;box-shadow:0 14px 30px rgba(8,28,60,.25)}
+.cel .rw .cbt,.cel .rw .amt{color:#8A5A00;text-shadow:none}
+.cel .sec span{background:none}
+.acol{position:absolute;left:14px;right:14px;top:44px;bottom:28px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.wcard{width:100%;margin-top:12px;background:#fff;border-radius:26px;padding:12px 16px 16px;box-shadow:0 16px 36px rgba(8,28,60,.3);color:${P.ink}}
+.amtA{font:900 30px/1 Nunito;color:#8A5A00}
+.nbA{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:#E3F4E8;color:#237A4B;font:800 13px Inter}
+.nxA{height:56px;border-radius:28px;background:#fff;color:var(--acc);font:800 19px Inter;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 22px rgba(8,28,60,.3)}
+.arow{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px;height:46px;color:#fff;font:700 16px Inter;text-shadow:0 1px 2px rgba(5,20,40,.35)}
+.arow span{display:inline-flex;align-items:center;gap:6px;height:44px}
+.arow .x2o{padding:0 14px 0 12px;border-radius:22px;border:2px solid rgba(255,255,255,.85)}
+`,
+  B: "",
+  C: `
+.ib.rb{background:#fff;color:${P.ink};box-shadow:0 4px 12px rgba(var(--accr),.16),0 1px 2px rgba(29,42,77,.06)}
+.tb{padding:0 12px}
+.coach{margin-top:8px}
+.gd{color:var(--acc);font-weight:600}
+.hbar{position:relative;z-index:4;margin:6px 12px 0;height:52px;border-radius:26px;background:#fff;box-shadow:0 4px 14px rgba(var(--accr),.14),0 1px 2px rgba(29,42,77,.05);display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden}
+.hs{display:flex;align-items:center;justify-content:center;gap:5px;font:600 15px Inter;color:${P.text2};border-left:1px solid var(--accl);white-space:nowrap}
+.hs:first-child{border-left:0}
+.hs b{font:900 21px/1 Nunito;color:${P.ink}}
+.hs .ag{color:${P.ink}}
+.hs.hot{background:var(--acc);color:#fff;font-weight:800;border-left:0}
+.hs.off{color:${P.muted}}
+.dk{gap:60px;bottom:40px}
+.dbt{font:700 15px/1 Inter;color:${P.ink}}
+.wave{position:absolute;left:0;right:0;bottom:0;height:130px;color:rgba(var(--accr),.11)}
+.wave svg{display:block;width:100%;height:100%}
+.blk{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px;border-radius:22px;background:#FFF0F2;border:1.5px solid #F5B5C0;color:#C2283A;font:800 16px Inter}
+.blk span{font-weight:500;color:${P.text2}}
+.card{border:1.5px solid var(--accl);border-radius:22px}
+.ibtn{background:#fff;color:${P.ink};box-shadow:0 4px 12px rgba(var(--accr),.16)}
+.btn.s{border:1.5px solid ${P.border};color:${P.ink}}
+.ni{font-weight:700}.ni.on span{background:var(--acc);color:#fff}
+.scr.cl{background:linear-gradient(180deg,var(--t),var(--b) 70%)}
+.cl .chip3{background:none;border:0;padding:0;height:auto;color:var(--acc);font:800 13px/18px Inter;letter-spacing:.12em;text-transform:uppercase}
+.cl .chip3 svg{display:none}
+.cl .sl3{color:${P.ink};font-weight:700}
+.cl .tro{border:1.5px solid var(--accl);box-shadow:0 10px 24px rgba(var(--accr),.16)}
+.cl .rw{background:#fff;border:1.5px solid var(--accl);box-shadow:0 8px 20px rgba(var(--accr),.1)}
+.cl .amt{color:#8A5A00}.cl .cbt{color:${P.ink}}
+.cl .nx{background:var(--acc);color:#fff!important;box-shadow:0 8px 18px rgba(var(--accr),.28)}
+.cl .sec span{background:#fff;color:${P.ink};border:1.5px solid ${P.border}}
+.cl .sec svg{stroke:${P.ink}}
+.ccol{position:absolute;left:16px;right:16px;top:44px;bottom:28px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.clab{font:800 13px/18px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.ckp{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:17px;background:#fff;border:1px solid var(--accl);font:700 14px Inter;color:${P.ink};box-shadow:0 2px 8px rgba(var(--accr),.1)}
+.bcard{position:relative;margin-top:12px;background:#fff;border-radius:18px;padding:6px 6px 18px;border:1px solid var(--accl);box-shadow:0 10px 24px rgba(var(--accr),.16)}
+.pb{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:var(--acc);color:#fff;font:800 14px Inter;white-space:nowrap;box-shadow:0 4px 10px rgba(var(--accr),.3)}
+.rc{width:100%;margin-top:28px;background:#fff;border-radius:22px;border:1.5px solid var(--accl);padding:12px 16px 14px;box-shadow:0 8px 20px rgba(var(--accr),.1)}
+.rc .row{gap:8px}
+.amtC{font:900 30px/1 Nunito;color:#8A5A00}
+.nbC{margin-left:auto;height:28px;padding:0 10px;border-radius:14px;background:#E3F4E8;color:#237A4B;font:800 13px/28px Inter}
+.adp{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 14px;border-radius:21px;background:#FFF4CC;border:1.5px solid #F2D27A;color:#6B4A00;font:700 15px Inter}
+`,
+};
+
 module.exports = { P, G, STYLES, theme, mix, ic, flower, miniFlower, arrowGlyph, petal, decoFlower, board, wordArt, stars, starMini,
-  starBig, starArc, hearts, chest, ring, burst, sprinkle, phone, tablet, nav, hud, chainChip, dock, pill, btn, bar, toggle, CSS };
+  starBig, starArc, hearts, heartBroken, chest, ring, burst, sprinkle, phone, tablet, nav, hud, chainChip, dock, pill, btn, bar, toggle, CSS,
+  setDir, dir, tagChip, rimFor, waCols, DIRCSS };

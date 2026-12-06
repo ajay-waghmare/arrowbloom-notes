@@ -28,8 +28,8 @@ const L1 = [{ p: [[0, 1], [0, 0]] }, { p: [[2, 0], [4, 0]] }, { p: [[2, 2], [2, 
 
 // Game layout (dp): status 0-36, top bar 36-92, chips 92-142, praise zone 142-214, board card from 214, dock from 672.
 const BT = 214;
-const gameBoard = (arrows, acc = LAG) => `<div class="bc" style="top:${BT}px">${board({ cols: 7, rows: 9, cell: 44, px: 13, py: 22, arrows, acc })}</div>`;
-const praise = (word, pal) => `<div class="waf" style="top:142px;height:72px;align-items:center">${sprinkle()}${wordArt(word, 46, undefined, undefined, "wp", theme(pal).rim)}</div>`;
+const gameBoard = (arrows, acc = LAG) => `<div class="bc" style="top:${K.dir() === "A" ? 150 : BT}px">${board({ cols: 7, rows: 9, cell: 44, px: 13, py: 22, arrows, acc })}</div>`;
+const praise = (word, pal) => K.dir() === "A" ? praiseLow(word) : `<div class="waf" style="top:${K.dir() === "C" ? "148px;height:66px" : "142px;height:72px"};align-items:center">${sprinkle()}${wordArt(word, 46, ...K.waCols(), "wp", K.rimFor(pal))}</div>`;
 const tip = (html) => `<div class="waf" style="top:142px;height:72px;align-items:center"><span class="tipp">${ic("bulb", 20, "currentColor", 2.2)}${html}</span></div>`;
 const L47HUD = { level: "Level 47", sub: "Lagoon · 7 of 20" };
 
@@ -67,13 +67,14 @@ S.board = () => phone(hud(Object.assign({ left: 5, hearts: hearts(3), right: cha
   praise("Excellent!", "LAGOON") + gameBoard(PLAY) + dock({ badge: 3 }), { pal: "LAGOON" });
 
 S.stuck = () => phone(hud(Object.assign({ left: 11, hearts: hearts(1, 26, 3, 1), right: chainChip(0) }, L47HUD)) +
-  tip("<b>The glowing arrow is free</b>") + gameBoard(STUCK) + dock({ badge: 2, on: true }), { pal: "LAGOON" });
+  stuckTop() + gameBoard(STUCK) + dock({ badge: 2, on: true }), { pal: "LAGOON" });
 
 // Board cleared: a full screen in the garden's colour; the cleared board becomes a small garden (stems + blooms).
 S.outcome = (o = {}) => {
   const d = Object.assign({ pal: "LAGOON", word: "Fabulous!", chip: "Lagoon · Level 47", stars: 5, checks: ["No hearts lost", "No hints"],
     coins: "+54", best: true, x2: true, chestTxt: "1★ to the Lagoon chest", chestNum: "29/30", chestPct: 96.7,
-    arrows: ALLGONE, cols: 7, rows: 9, cell: 27, next: "Next level" }, o);
+    arrows: ALLGONE, cols: 7, rows: 9, cell: 27, next: "Next level", chestLong: "1 more star opens the Lagoon chest", perfect: true }, o);
+  if (K.dir() !== "B") return K.dir() === "A" ? outcomeA(d) : outcomeC(d);
   const T = theme(d.pal);
   const ws = Math.min(58, Math.floor(330 / (d.word.length * 0.58 + 0.7)));
   const checks = d.checks.map((c) => `<span class="row" style="gap:5px">${ic("check", 18, "#fff", 3)}${c}</span>`).join('<span style="opacity:.6">·</span>');
@@ -90,7 +91,7 @@ S.outcome = (o = {}) => {
   <div class="sec" style="top:719px"><span>${ic("restart", 20, "#fff", 2.4)}Replay</span><span>${ic("home", 20, "#fff", 2.2)}Home</span></div>`, { pal: d.pal, cel: true });
 };
 
-S.l1 = () => phone(hud({ level: "Level 1", sub: "Meadow · 1 of 20", left: 5, hearts: hearts(3), right: '<span class="chip">Easy</span>' }) +
+S.l1 = () => phone(hud({ level: "Level 1", sub: "Meadow · 1 of 20", left: 5, hearts: hearts(3), right: K.tagChip("Easy") }) +
   `<div class="coach" style="top:146px">${ic("bulb", 26, MEA)}<div><b>Tap an arrow.</b> It flies out the way it points.</div></div>` +
   `<div class="bc" style="top:228px">${board({ cols: 5, rows: 6, cell: 54, px: 33, py: 20, arrows: L1.map((a, i) => ({ p: a.p, s: i === 1 ? "hint" : "n" })), tap: [3, 0], acc: MEA })}</div>` +
   dock({ badge: 3 }), { pal: "MEADOW" });
@@ -98,11 +99,11 @@ S.l1 = () => phone(hud({ level: "Level 1", sub: "Meadow · 1 of 20", left: 5, he
 // First win: Level 1 cannot be failed; no 2x-coins ad before Level 3 (principle 8).
 S.firstWin = () => S.outcome({ pal: "MEADOW", word: "You did it!", chip: "Meadow · Level 1", checks: ["First bloom", "No hints"], coins: "+47",
   best: false, x2: false, chestTxt: "10★ to the Meadow chest", chestNum: "5/15", chestPct: 33, arrows: L1.map((a) => ({ p: a.p, s: "gone" })),
-  cols: 5, rows: 6, cell: 36, next: "Level 2" });
+  cols: 5, rows: 6, cell: 36, next: "Level 2", chestLong: "10 more stars open the Meadow chest", perfect: false });
 
 S.fail = () => phone(hud(Object.assign({ left: 2, hearts: hearts(0, 26, 3, 0), right: chainChip(0) }, L47HUD)) + gameBoard(FAILB) + dock({ badge: 0 }) +
   `<div class="scrim"></div><div class="sheet" style="top:196px">
-    <div style="display:flex;justify-content:center;margin-top:-54px">${wordArt("So close!", 50, "#FFD0DE", "#E0457B", "wf", theme("LAGOON").rim)}</div>
+    <div style="display:flex;justify-content:center;margin-top:-54px">${wordArt("So close!", 50, "#FFD0DE", "#E0457B", "wf", K.rimFor("LAGOON"))}</div>
     <div style="margin:6px 0 2px;display:flex;justify-content:center">${ring(0.846, 112, LAG, "11/13")}</div>
     <div class="t3">You cleared 11 of 13 arrows</div><div class="sub" style="margin-top:2px">Keep your progress with a revive</div>
     <div class="row" style="gap:10px;margin:14px 0 10px"><div class="btn" style="flex:1;font-size:15px">${ic("ad", 20)}Revive +2 ${ic("heart", 18, "#fff")}</div><div class="btn" style="flex:1;font-size:15px">${ic("coin", 20)}150 · Revive</div></div>
@@ -150,7 +151,7 @@ function gardenBed(cols = 5, rows = 4, k = 46) {
 }
 S.gardenDone = () => phone(`${burst(180, 300)}
   <div class="crow" style="top:46px"><span class="chip3">${miniFlower(16, "#fff", "#FFC94D")}Garden 1 · Meadow</span></div>
-  <div class="crow" style="top:78px">${wordArt("Full bloom!", 52, undefined, undefined, "wg", theme("MEADOW").celRim)}</div>
+  <div class="crow" style="top:78px">${wordArt("Full bloom!", 52, ...K.waCols(), "wg", K.rimFor("MEADOW", true))}</div>
   <div class="crow sl3" style="top:160px">20 of 20 levels · 100/100★</div>
   <div class="tro" style="top:196px">${gardenBed()}</div>
   <div class="rw" style="top:410px"><div class="r1" style="height:60px">${chest(42)}<div><div class="cbt" style="margin:0 0 6px">100★ chest opened</div><div class="amt" style="font-size:22px;white-space:nowrap">+400 coins · +4 hints</div></div></div></div>
@@ -232,7 +233,7 @@ S.settings = () => {
 };
 
 // Tablet: board on the left (word art above it), status and the round buttons on the right.
-S.tablet = () => tablet(`<div class="row sp" style="padding:14px 22px 0"><span class="ib">${ic("back", 30, "currentColor", 2.6)}</span><span class="ib">${ic("gear", 30, "currentColor", 2.2)}</span></div>
+S.tablet = () => K.dir() !== "B" ? tabletDir() : tablet(`<div class="row sp" style="padding:14px 22px 0"><span class="ib">${ic("back", 30, "currentColor", 2.6)}</span><span class="ib">${ic("gear", 30, "currentColor", 2.2)}</span></div>
   <div class="waf" style="left:80px;right:auto;width:500px;top:44px;height:84px;align-items:center">${wordArt("Excellent!", 56, undefined, undefined, "wt", theme("LAGOON").rim)}</div>
   <div class="bc" style="left:80px;right:auto;width:500px;top:134px;padding:0">${board({ cols: 7, rows: 9, cell: 60, px: 20, py: 20, arrows: PLAY, acc: LAG })}</div>
   <div style="position:absolute;left:660px;right:70px;top:150px">
@@ -247,5 +248,74 @@ S.lock = () => phone(`<div style="text-align:center;color:#fff;margin-top:40px">
   ${[["Daily Bloom #48 is ready", "Keep your 11-day streak growing. About 2 minutes."], ["Your Lagoon chest is 1★ away", "One more bloom opens it."], ["Your garden misses you", "We kept a hint for you. Come back and bloom."]]
     .map(([t, b], i) => `<div class="notif" style="opacity:${i ? 0.92 : 1}"><span class="ai">${miniFlower(24, "#FFB3CA", "#FFC94D")}</span><div style="flex:1"><div class="row sp"><b style="font-size:13px;color:${P.text2}">Arrow Bloom</b><span style="font-size:12px;color:${P.muted}">${["Daily", "Chest nudge", "Win-back"][i]}</span></div><div style="font-weight:700;margin-top:2px">${t}</div><div style="color:${P.text2}">${b}</div></div></div>`).join("")}
   </div>`, { pal: "MEADOW", darkBar: true }).replace('class="scr" style="', 'class="scr" style="background:linear-gradient(170deg,#2B4C7E,#1D2A4D 70%);');
+
+// ---- Directions A and C (6 Dec 2026, evening): the same screens and data in the other two looks, for Ajay's choice.
+// A: praise sits low, between the board and the buttons (the board starts right under the chips).
+function praiseLow(word) {
+  return `<div class="waf" style="top:600px;height:72px;align-items:center">${sprinkle()}<div style="transform:rotate(-4deg)">${wordArt(word, 46, ...K.waCols(), "wp", K.rimFor())}</div></div>`;
+}
+// Blocked tap: A shows nothing above the board, B a tip, C a banner that names the mistake.
+function stuckTop() {
+  if (K.dir() === "A") return "";
+  if (K.dir() === "C") return `<div class="waf" style="top:142px;height:72px;align-items:center"><span class="blk">${K.heartBroken(22)}Blocked<span>· 1 heart left</span></span></div>`;
+  return tip("<b>The glowing arrow is free</b>");
+}
+// A's clear: full screen in the garden colour; one white card holds the board, coins, New best and the chest bar;
+// 2× coins, Replay and Home are small buttons under a white Next level.
+function outcomeA(d) {
+  const T = theme(d.pal);
+  const ws = Math.min(58, Math.floor(330 / (d.word.length * 0.58 + 0.7)));
+  const fb = board({ cols: d.cols, rows: d.rows, cell: Math.round(d.cell * 0.96), pad: 12, arrows: d.arrows, ground: ["#F1F4FB", "#F1F4FB"], groundR: 16, bloomR: 0.36, acc: T.acc });
+  const line = d.checks.map((c, i) => (i ? c.toLowerCase() : c)).join(", ");
+  return phone(`${burst(180, 330)}<div class="acol">
+  <span class="chip3">${d.chip}</span>
+  <div style="margin-top:4px">${wordArt(d.word, ws, ...K.waCols(), "wc", K.rimFor(d.pal, true))}</div>
+  <div style="margin-top:-14px">${starArc(d.stars, 0.8)}</div>
+  <div class="sl3" style="margin-top:10px">${line}</div>
+  <div class="wcard">${fb}
+    <div class="row" style="justify-content:center;gap:10px;margin-top:10px">${ic("coin", 30)}<span class="amtA">${d.coins}</span>${d.best ? `<span class="nbA">${ic("check", 14, "#237A4B", 3)}New best</span>` : ""}</div>
+    <div class="row" style="gap:8px;margin-top:10px">${chest(22)}<b style="flex:1;font-size:14px">${d.chestTxt}</b><span style="font:700 14px Inter;color:${P.text2}">${d.chestNum}★</span></div>
+    <div style="margin-top:8px">${bar(d.chestPct)}</div></div>
+  <div style="margin-top:auto;width:100%"><div class="nxA">${d.next}${ic("chev", 22, "currentColor", 2.8)}</div>
+    <div class="arow">${d.x2 ? `<span class="x2o">${ic("ad", 18, "#fff")}2× coins</span>` : ""}<span>${ic("restart", 18, "#fff", 2.4)}Replay</span><span>${ic("home", 18, "#fff", 2.2)}Home</span></div></div>
+  </div>`, { pal: d.pal, cel: true });
+}
+// C's clear: a light screen that reads like a scorecard: ticks, a small board card with a badge, one reward card, and
+// a filled Next level over outlined Replay and Home.
+function outcomeC(d) {
+  const T = theme(d.pal);
+  const ws = Math.min(56, Math.floor(320 / (d.word.length * 0.58 + 0.7)));
+  const small = board({ cols: d.cols, rows: d.rows, cell: Math.round(d.cell * 0.7), pad: 8, arrows: d.arrows, bloomR: 0.45, acc: T.acc });
+  const ticks = d.checks.map((c) => `<span class="ckp">${ic("check", 16, "#237A4B", 3)}${c}</span>`).join("");
+  return phone(`${burst(180, 300)}<div class="ccol">
+  <div class="clab">${d.chip}</div>
+  <div style="margin-top:2px">${wordArt(d.word, ws, ...K.waCols(), "wc", K.rimFor(d.pal, true))}</div>
+  <div style="margin-top:-16px">${starArc(d.stars, 0.8)}</div>
+  <div class="row" style="gap:8px;margin-top:10px">${ticks}</div>
+  <div class="bcard">${small}${d.perfect ? `<span class="pb">${miniFlower(16, "#fff", "#FFC94D")}Perfect bloom</span>` : ""}</div>
+  <div class="rc"><div class="row">${ic("coin", 30)}<span class="amtC">${d.coins}</span><span style="font:600 15px Inter;color:${P.text2}">coins</span>${d.best ? '<span class="nbC">New best</span>' : ""}</div>
+    <div class="row" style="margin-top:10px">${chest(24)}<div style="flex:1">${bar(d.chestPct)}</div><b style="font-size:14px;white-space:nowrap">${d.chestNum} ${K.starMini(14, P.gold)}</b></div>
+    <div style="text-align:center;font:500 14px Inter;color:${P.text2};margin-top:6px">${d.chestLong}</div>
+    ${d.x2 ? `<div style="display:flex;justify-content:center;margin-top:10px"><span class="adp">${ic("ad", 18, "#6B4A00")}Watch an ad · 2× coins</span></div>` : ""}</div>
+  <div style="margin-top:auto;width:100%">${btn(d.next + ic("chev", 22, "currentColor", 2.8))}<div class="row" style="gap:10px;margin-top:10px"><div style="flex:1">${btn("Replay", "s", "restart")}</div><div style="flex:1">${btn("Home", "s", "home")}</div></div></div>
+  </div>`, { pal: d.pal, cel: true });
+}
+// Tablet in A (board on the page, praise under it, soft chips) and C (round white buttons, the white status bar).
+function tabletDir() {
+  const a = K.dir() === "A";
+  const ib = (n, w) => `<span class="ib${a ? "" : " rb"}">${ic(n, a ? 30 : 26, "currentColor", w)}</span>`;
+  const status = a
+    ? `<div class="row" style="gap:14px;margin:26px 0">${hearts(3, 40)}<span class="chip" style="height:48px;font-size:18px"><span class="ag">${ic("arrows", 22, "currentColor", 2.6)}</span>5</span>${chainChip(8)}</div>`
+    : `<div class="hbar" style="margin:26px 0;height:58px"><span class="hs" style="font-size:17px"><span class="ag">${arrowGlyph(22, "currentColor")}</span><b>5</b>left</span><span class="hs">${hearts(3, 30)}</span>${chainChip(8)}</div>`;
+  return tablet(`<div class="row sp" style="padding:14px 22px 0">${ib("back", 2.6)}${ib("gear", 2.2)}</div>
+  <div class="waf" style="left:80px;right:auto;width:500px;top:${a ? 652 : 44}px;height:84px;align-items:center"><div${a ? ' style="transform:rotate(-4deg)"' : ""}>${wordArt("Excellent!", 56, ...K.waCols(), "wt", K.rimFor("LAGOON"))}</div></div>
+  <div class="bc" style="left:80px;right:auto;width:500px;top:${a ? 58 : 134}px;padding:0">${board({ cols: 7, rows: 9, cell: 60, px: 20, py: 20, arrows: PLAY, acc: LAG })}</div>
+  <div style="position:absolute;left:660px;right:70px;top:150px">
+    <div class="k2">Garden 3 · Lagoon</div><div class="t1" style="font-size:46px;margin:8px 0 4px">Level 47</div><div class="sub" style="font-size:18px">7 of 20 · 24/100★</div>
+    ${status}
+    <div class="card"><div class="row" style="gap:10px">${chest(30)}<div style="flex:1">${bar(80)}</div><b>6★ to the Lagoon chest</b></div></div>
+    ${dock({ badge: 3, bare: true }).replace('class="dk"', 'class="dk" style="position:static;justify-content:flex-start;gap:40px;margin-top:40px"')}
+  </div>`, { pal: "LAGOON" });
+}
 
 module.exports = S;
