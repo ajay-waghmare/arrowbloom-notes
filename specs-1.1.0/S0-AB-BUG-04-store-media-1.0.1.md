@@ -4,7 +4,7 @@
 > - **Branch:** `release/2026-10-20-line-arrows`, changing only `tools/` and `store/`.
 > - **Deadline:** done before about 11 Dec. The 12 testers × 14 days gate clears about 12 Dec.
 > - **Size:** S.
-> - **Approved:** the design PDF v3 (Ajay, 6 Dec 2026) leaves 1.0.1 unchanged (D10). This spec covers the store listing only.
+> - **Approved:** the design PDF (v3, now v4 in UI direction A; Ajay, 6 Dec 2026) leaves 1.0.1 unchanged (D10). This spec covers the store listing only.
 
 ## 1. Why
 
@@ -20,7 +20,7 @@ The images and the video show **only what 1.0.1 really does**. Play's policy req
 | | |
 |---|---|
 | In | a tablet mode for the framing script; 7-inch and 10-inch captures (4 screens each, en-US); a tablet upload in the images tool; the 13 s video (capture, edit, export, shot list); the advisory note; Ajay's checklist |
-| Out | any change under `app/`, any Gradle file or the manifest (Incident AB-001: 1.0.1 stays VIBRATE-only with zero SDKs); the advisory fixes (S8, in 1.1.0); tablet images per language (later); the 1.1.0 store refresh with design B (after 1.1.0 ships) |
+| Out | any change under `app/`, any Gradle file or the manifest (Incident AB-001: 1.0.1 stays VIBRATE-only with zero SDKs); the advisory fixes (S8, in 1.1.0); tablet images per language (later); the 1.1.0 store refresh with design A (after 1.1.0 ships) |
 | You own | `tools/store-screenshots.js` (tablet mode); `tools/emulator/store-shots-tablet.sh` (new, or a `--tablet` pass in `store-shots.sh`); `tools/play-images-upload.js` (tablet image types, `--only`); new folders `store/screenshots-7in/` and `store/screenshots-10in/` (with `src/` inside); `store/video/README.md` (new) |
 | Do not touch | `app/`, `build.gradle.kts`, `AndroidManifest.xml`, the icon, the feature graphic, the phone screenshots except `01-board` and `06-home` (reviews 1 and 2) |
 | Never upload | a new build. No app bundle goes to any track in S0. |

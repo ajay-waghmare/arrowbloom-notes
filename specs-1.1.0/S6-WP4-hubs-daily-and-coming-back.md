@@ -1,8 +1,8 @@
 # S6 · WP-4: hubs, Daily Bloom and coming back
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 11–16 (F5–F9), 20–22 (hub screens),
->   23 (lock screen) and 26 (build changes). Screens: `img/gardens.png`, `img/calendar.png`, `img/quests.png`,
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A (the look comes from S1's
+>   tokens). Pages 10–12 (F5–F9), 20–21 (hub screens and the lock screen) and 26 (build changes). Screens: `img/gardens.png`, `img/calendar.png`, `img/quests.png`,
 >   `img/shop.png`, `img/lock.png`.
 > - **Decisions:** D6 (streak repair), D7 (no ad button before Level 3, never the biggest), D11 (no child-directed art or
 >   voice).

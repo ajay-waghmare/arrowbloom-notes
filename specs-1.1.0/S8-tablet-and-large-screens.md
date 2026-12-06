@@ -1,8 +1,10 @@
 # S8 · Tablets and large screens
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 24–26 (tablet screen, build changes).
->   Screen: `img/tablet.png` (1280 × 800 dp, landscape).
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. Pages 22 (tablets) and 26
+>   (build changes). Screen: `img/tablet.png` (1280 × 800 dp, landscape).
+> - **Changed 6 Dec (evening):** redrawn for direction A: the board sits straight on the page at the top of its column
+>   with the praise under it, and the buttons have no labels.
 > - **Fixes:** the three Android 15/16 Play Console advisories noted in S0 (edge-to-edge, deprecated edge-to-edge APIs,
 >   orientation lock).
 > - **Branch:** `feat/v1.1-engagement-upgrade`. Build after S7 (it adapts the screens S4–S7 built).
@@ -61,11 +63,11 @@ recomposes and never restarts the run.
 | Part | Spec |
 |---|---|
 | Top row | Back (left) and gear (right), 48 dp buttons with 30 dp icons, padding 14 / 22 dp. |
-| Board column | 80 dp from the left, 500 dp wide (or 42% of the width, whichever is larger, at most 640 dp). The praise zone sits at the top of the column (84 dp high; word art up to 56 dp), and the board card (S5 style) fills the rest, down to 24 dp above the navigation inset. |
-| Info column | From 80 dp right of the board column to 70 dp from the right edge: `.k2` "Garden 3 · Lagoon"; "Level 47" in `NunitoBlack` 46 sp; `tablet_level_sub` "%1$d of %2$d · %3$d/%4$d★" in 18 sp; then, 26 dp lower, the status row left-aligned: `HeartsRow(size = 40.dp)`, the arrows-left chip at 48 dp (18 sp), the chain chip; then the chest card (`BloomCard`: `ChestIcon(30.dp)`, bar, `chest_to_garden` from S7); then the dock, left-aligned, 64 dp circles 40 dp apart, 40 dp below the card. Daily: the chest card shows the streak line (S7's Daily row). |
+| Board column | 80 dp from the left, 500 dp wide (or 42% of the width, whichever is larger, at most 640 dp). The board sits straight on the page (no card, S5) from 58 dp at the top of the column; the praise zone (84 dp high; word art up to 56 dp, rotated −4°) sits under it and ends at least 24 dp above the navigation inset. The board takes the height between them, with 14 dp above the praise zone. |
+| Info column | From 80 dp right of the board column to 70 dp from the right edge: `.k2` "Garden 3 · Lagoon"; "Level 47" in `NunitoBlack` 46 sp; `tablet_level_sub` "%1$d of %2$d · %3$d/%4$d★" in 18 sp; then, 26 dp lower, the status row left-aligned: `HeartsRow(size = 40.dp)`, the arrows-left chip at 48 dp (the ↗ icon 22 dp and the number in 18 sp), the chain chip; then the chest card (`BloomCard`: `ChestIcon(30.dp)`, bar, `chest_to_garden` from S7); then the dock, left-aligned, 64 dp icon-only circles 40 dp apart (S5's content descriptions), 40 dp below the card. Daily: the chest card shows the streak line (S7's Daily row). |
 
 **EXPANDED and portrait, MEDIUM** (tablets held upright, unfolded foldables): the phone layout (S5) centred with a
-maximum width of 640 dp; the board card may grow to the full height left; dock circles 72 dp.
+maximum width of 640 dp; the board may grow to the full height left; dock circles 72 dp.
 
 **COMPACT** (phones): unchanged (S5).
 
@@ -78,7 +80,7 @@ maximum width of 640 dp; the board card may grow to the full height left; dock c
 | Gardens, Calendar, Quests, Shop (S6) | centred column, max 640 dp | same, max 720 dp; the Calendar grid cells grow to 56 dp; Gardens tiles stay 5 per row |
 | Bottom bar (S5) | full width, items centred in 640 dp | a `NavigationRail` on the left (80 dp wide, same items and badge) instead of the bar |
 | Settings (S1) | centred column, max 640 dp | same |
-| Celebration (S7) | background full screen; content in a centred 480 dp column | same; in landscape the trophy goes to the left of the reward card and the buttons, both columns centred vertically |
+| Celebration (S7) | background full screen; content in a centred 480 dp column | same; in landscape two columns, both centred vertically: left the chip, word art, stars and check line; right the white card, Next and the bottom row |
 | Fail sheet, hint offer, permission sheet | centred, max 480 dp wide, anchored to the bottom | centred in the screen (a dialog) |
 | Toasts (S5) | centred, max 420 dp | same; the offset follows the rail instead of the bar |
 
@@ -103,7 +105,7 @@ maximum width of 640 dp; the board card may grow to the full height left; dock c
 
 - A resize mid-board keeps the board, hearts, chain, hint state, zoom level (S3's saveable state) and any open sheet.
 - Split screen at 50%: the phone layout at its width; at a height under 480 dp the praise zone hides (praise shows as
-  a toast-like strip over the board top for 1.2 s).
+  a toast-like strip over the board's bottom edge for 1.2 s).
 - Chromebook with a mouse: hover gives the press highlight (S3) without the sightline; a click is a tap. Arrow keys
   are out of scope.
 - Keep the splash and the hero board working in landscape.
@@ -124,7 +126,7 @@ maximum width of 640 dp; the board card may grow to the full height left; dock c
 1. `WindowClass` and `LocalWindowClass`, with tests.
 2. Manifest and the run-time orientation rule (3.4 item 1).
 3. `GameScreenWide` (3.2), chosen in `GameScreen` when `EXPANDED && landscape`; share every piece with S5's composables
-   (top bar, chips, praise zone, board card, dock) instead of copying them.
+   (top bar, chips, coach and praise zones, board, dock) instead of copying them.
 4. The table in 3.3, screen by screen; `NavigationRail` for EXPANDED.
 5. Insets pass (3.4 item 2) on every screen, in both orientations, with a cutout emulator.
 6. The `dexdump` check (3.4 item 3) and the `androidx.activity` update if needed.

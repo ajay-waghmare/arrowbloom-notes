@@ -4,18 +4,17 @@ Nine work orders that turn the approved design into the 1.1.0 app. Gemini writes
 Claude wrote these specs and reviews each delivery; Claude never edits the app. Ajay approves, uploads, merges and
 releases.
 
-> **Hold (Ajay, 6 Dec 2026, evening): the UI direction is open again.** A, B and C are drawn as three separate
-> files with the same sixteen screens ([`ui-ux-2026-12/directions/`](../ui-ux-2026-12/directions/)); Ajay approves one.
-> Until then **S1–S8 wait** and only S0 (store media on the release branch) goes on. If A or C is chosen, Claude first
-> redraws `img/` and the visual parts of S1, S3, S4, S5, S7 and S8. Flows, sound, D1–D11 and the open-question
-> defaults stay approved.
+> **UI direction A chosen (Ajay, 6 Dec 2026, evening: "We will go with A only").** A, B and C were drawn as three
+> separate files with the same sixteen screens ([`ui-ux-2026-12/directions/`](../ui-ux-2026-12/directions/), kept as
+> the record). The design PDF (now v4), `img/` and the visual parts of S1, S3, S4, S5, S7 and S8 are redrawn in A.
+> Flows, sound, D1–D11 and the open-question defaults stay approved. S1 starts once S0 is done.
 
 ## Approval
 
-- **Design:** [Arrow Bloom design PDF v3](../ui-ux-2026-12/ArrowBloom-Flows-Sound-UIUX-2026-12-06.pdf): flows F1–F11,
-  sound, UI direction B ("Bloom identity"), 16 screens.
-- **Approved:** Ajay replied "approve all" on 6 Dec 2026. All eleven decisions (D1–D11) stand as Claude recommended,
-  with UI direction B.
+- **Design:** [Arrow Bloom design PDF v4](../ui-ux-2026-12/ArrowBloom-Flows-Sound-UIUX-2026-12-06.pdf): flows F1–F11,
+  sound, UI direction A ("Closest to the screenshots"), 16 screens.
+- **Approved:** Ajay replied "approve all" on 6 Dec 2026. All eleven decisions (D1–D11) stand as Claude recommended.
+  The same evening Ajay chose UI direction A ("We will go with A only").
 - **Open questions:** Ajay replied "go with the defaults for all open questions" on 6 Dec 2026. Every default
   stands: the seven below and every bold default in the specs' section 11.
 - **Mock-ups:** `img/` holds the 16 approved screens at phone size (one tablet), drawn from the same source as the PDF.
@@ -29,7 +28,7 @@ releases.
 | Spec | Title | Branch | Build after | Size |
 |---|---|---|---|---|
 | [S0](S0-AB-BUG-04-store-media-1.0.1.md) | AB-BUG-04: tablet screenshots, video, advisory note for 1.0.1 | `release/2026-10-20-line-arrows` (`tools/`, `store/` only) | now: **first, before ~12 Dec** | S |
-| [S1](S1-design-system-b-and-comfort.md) | Design system B and comfort settings | `feat/v1.1-engagement-upgrade` | S0 handed over | L |
+| [S1](S1-design-system-a-and-comfort.md) | Design system A and comfort settings | `feat/v1.1-engagement-upgrade` | S0 done | L |
 | [S2](S2-sound-and-voice.md) | Sound, haptics and voice praise | same | S1 | L |
 | [S3](S3-WP1-board.md) | WP-1: the living board | same | S2 | L |
 | [S4](S4-WP2-home-and-day0.md) | WP-2: Home and day 0 | same | S3 | L |
@@ -207,7 +206,7 @@ Build in order and rebase before each spec; these files are edited by several sp
 | AB-BUG-03 wire `REMINDER_OPENED` | S6 |
 | AB-BUG-03 versionCode 6+, Firebase project, AdMob units, Install Referrer | **not in these specs**: release tasks for Ajay and Gemini before the 1.1.0 upload |
 | WP-1 finger-down preview, pinch zoom and pan, escape ripple and petals, clear cascade | S3 |
-| WP-1 per-style gloss, feathered tail, shadow | **not built**: design B draws flat strokes in the style's colours (S3) |
+| WP-1 per-style gloss, feathered tail, shadow | **not built**: design A keeps today's flat strokes in the style's colours (S3) |
 | WP-1 wrong-tap shake and heart break | S3 (arrow), S5 (board shake, heart) |
 | WP-2 interactive hero, three-zone Home, Daily and chest pair, contextual cards | S4 |
 | WP-3 transitions, kept scroll, global toast, game screen ergonomics, hearts, chain pop, hint glow | S5 |
@@ -232,12 +231,13 @@ Every bold default in the specs' section 11 is approved the same way: build it a
 
 ## Kickoff message for Gemini (Ajay pastes this)
 
-> Arrow Bloom 1.1.0 is approved (design PDF v3, 6 Dec 2026, "approve all", UI direction B). Build from the specs in
+> Arrow Bloom 1.1.0 is approved (design PDF v4, 6 Dec 2026, "approve all", UI direction A). Build from the specs in
 > `specs-1.1.0/` of the notes repo (branch `journal`), starting with `00-README.md`.
 >
 > 1. Start with **S0** on `release/2026-10-20-line-arrows`: only `tools/`, `store/` and `evidence/`; no app, Gradle or
 >    manifest change (AB-001). It is needed before the production application around 12 Dec.
-> 2. Then **S1 to S8** in order on `feat/v1.1-engagement-upgrade`, one merge request per spec.
+> 2. When S0 is done (Claude has checked the fix from its review 2), **S1 to S8** in order on
+>    `feat/v1.1-engagement-upgrade`, one merge request per spec.
 > 3. For each spec: build, run its tests and the full suite, save the evidence under `evidence/<version>/<Sn>/`, then
 >    tell Claude "Sn ready for Claude's review" with the branch, commit and evidence folder.
 > 4. The bold defaults in each spec's section 11 and the seven answered questions in `00-README.md` are approved:

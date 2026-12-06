@@ -2,7 +2,8 @@
 
 > **For Gemini**
 >
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026, pages 14–16 (Sound 1–3). Decisions D3, D4, D5 and D11.
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026 (UI direction A changes no sound), pages
+>   14–16 (Sound 1–3). Decisions D3, D4, D5 and D11.
 > - **Branch:** `feat/v1.1-engagement-upgrade`.
 > - **Order:** build after S1.
 > - **Size:** L.

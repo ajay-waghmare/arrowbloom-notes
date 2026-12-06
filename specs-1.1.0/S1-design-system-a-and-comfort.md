@@ -1,15 +1,16 @@
-# S1 · Design system B, comfort settings and the Settings screen
+# S1 · Design system A, comfort settings and the Settings screen
 
 > **For Gemini**
 >
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. See pages 17 (UI kit), 23 (quality), 25–26 (UI direction B) and the Settings screen on page 21.
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. See pages 17 (UI kit), 23 (quality), 25–26 (UI direction A) and the Settings screen on page 21.
+> - **Changed 6 Dec (evening):** Ajay chose direction A, so this spec is redrawn in A. The B values (white board card, labelled buttons, gold word art, glass buttons) are gone.
 > - **Branch:** `feat/v1.1-engagement-upgrade`.
 > - **Order:** build this first. Every later spec uses these components.
 > - **Size:** L.
 
 ## 1. Why
 
-Every screen in 1.1.0 must look like one product, in direction B (the Bloom identity): white cards and a white board on the garden tint, soft chips, round 64 dp actions, gold word art, and a full-screen celebration in the garden's own colour.
+Every screen in 1.1.0 must look like one product, in direction A (closest to the screenshots): a near-white page with a trace of the garden tint, the board straight on the page, white cards without borders, soft tinted chips, round 64 dp icon buttons, orange word art, and a full-screen celebration in the garden's own colour.
 
 This spec builds that kit once, in one package. S2–S8 then only compose it. It also delivers three of F10's settings, so everyone can play comfortably at any age:
 
@@ -76,12 +77,10 @@ Keep `Color.kt` as it is: Paper, Ink, the hearts, stars and petals, and all `Pal
 fun mix(a: Color, t: Float, b: Color = Color.White): Color  // per sRGB channel: round(a*t + b*(1-t)), opaque
 @Immutable data class GardenTheme(
     val tintTop: Color, val tintBottom: Color, val accent: Color,
-    val hairline: Color,        // mix(accent, .16)              card and chip borders, dividers
-    val dot: Color,             // mix(accent, .22, #DCE1EA)     board dots (S3)
-    val rim: Color,             // mix(accent, .72, #0B1640)     word-art rim, garden line text
+    val pageTop: Color,         // mix(tintTop, .6)              page gradient top: a trace of the garden tint
+    val hairline: Color,        // mix(accent, .16)              dividers where one is needed (A's cards and chips have none)
     val celebrationTop: Color,  // mix(accent, .90)              celebration gradient top
     val celebrationDeep: Color, // mix(accent, .80, #0B1640)     celebration gradient bottom
-    val celebrationRim: Color,  // mix(accent, .55, #0B1640)     word-art rim on a celebration
     val petals: List<Color>,
 )
 fun GardenPalette.theme(): GardenTheme
@@ -90,16 +89,21 @@ val LocalGardenTheme = staticCompositionLocalOf { Palettes.MEADOW.theme() }
 
 Expected values. The unit tests use these, which are exact outputs of the design kit:
 
-| Garden | hairline | dot | rim | celebrationTop | celebrationDeep | celebrationRim |
-|---|---|---|---|---|---|---|
-| LAGOON (`#2563EB`) | `#DCE6FC` | `#B4C5EA` | `#1E4DBB` | `#3B73ED` | `#2054C9` | `#19409E` |
-| MEADOW (`#237A4B`) | `#DCEAE2` | `#B3CAC7` | `#1C5E48` | `#39875D` | `#1E6649` | `#184D46` |
+| Garden | pageTop | hairline | celebrationTop | celebrationDeep |
+|---|---|---|---|---|
+| LAGOON (tint `#E2EEFD`, accent `#2563EB`) | `#EEF5FE` | `#DCE6FC` | `#3B73ED` | `#2054C9` |
+| MEADOW (tint `#E6F4E9`, accent `#237A4B`) | `#F0F8F2` | `#DCEAE2` | `#39875D` | `#1E6649` |
+
+Direction A also has three fixed colours, the same in every garden. Add them to `Color.kt`: `WordArtRim` `#B8400E`,
+`PraiseOrangeTop` `#FFC98A` and `PraiseOrangeBottom` `#F25A2C`. Board dots keep today's `DotColor` (S3).
 
 Where each colour goes:
 
-- **Screen ground:** a vertical gradient from `tintTop` to `tintBottom`, reaching the bottom colour at 55% of the height.
-- **Cards and the board card:** white.
-- **Accent:** only what matters, which is pressed, hint, the primary button, the active tab and Hot chips. Never decoration.
+- **Screen ground:** a vertical gradient from `pageTop` to white, reaching white at 55% of the height.
+- **Cards:** white, with no border. The board has no card: it sits straight on the page (S5).
+- **Chips, capsules and soft buttons:** accent at 8% over the page, with no border.
+- **Accent:** only what matters, which is pressed, hint, the primary button, the active tab, Hot chips and the garden line under the level. Never decoration.
+- **Word art:** orange in every garden (3.4).
 - **Celebration ground:** `celebrationTop` at 0%, `accent` at 40%, `celebrationDeep` at 100%.
 - **Daily Bloom:** uses `Palettes.DAILY` the same way.
 
@@ -111,6 +115,7 @@ Where each colour goes:
 | Big numbers (coins amount, "29/30", star totals, odometer) | Nunito | 20–30 | 900 | digits only |
 | Screen title ("Settings", "Gardens") | Roboto (system) | 20 | Black | translated, so not Nunito |
 | HUD "Level 47" | Roboto | 24 | Black | S5 |
+| Garden line ("Lagoon · 7 of 20") | Roboto | 14 | SemiBold, accent | S5 |
 | Button | Roboto | 18 (primary) / 16 | ExtraBold | |
 | Chip | Roboto | 16 | ExtraBold | digits with `tnum` |
 | Body | Roboto | 16 | Normal | |
@@ -127,13 +132,14 @@ Where each colour goes:
 
 | Rule | Value |
 |---|---|
-| Cards | 24 dp corners, white, 1 dp `hairline` border, shadow `elevation 12 dp` with `ambientColor = spotColor = accent @ 10%` |
-| Board card (S5 places it) | 24 dp corners, white, 1 dp hairline, shadow 14 dp, accent @ 13%; 12 dp side margins on phones |
+| Cards | 20 dp corners, white, **no border**, shadow `elevation 8 dp` with `ambientColor = spotColor = accent @ 8%` |
+| Board (S5 places it) | **no card**: straight on the page, 12 dp side margins on phones |
+| Chips and capsules | 40 dp high, 12 dp corners, accent @ 8% fill, no border, no shadow |
 | Bottom sheet / dialog | 32 dp corners, white, padding 18/20/16 dp, shadow 20 dp black @ 30%, scrim `#1D2A4D` @ 50% |
 | Primary pill | 56 dp high, 28 dp radius |
 | Other pills | 48 dp |
-| Celebration "Next" pill | 58 dp |
-| Touch targets | 48 dp or more everywhere (`Modifier.bloomTouchTarget()`); game dock 64 dp with gaps of 12 dp or more |
+| Celebration "Next" pill | 56 dp |
+| Touch targets | 48 dp or more everywhere (`Modifier.bloomTouchTarget()`); game dock: three 64 dp icon buttons, 36 dp apart |
 | Screen margin | 20 dp; 4 dp grid; the main action in the thumb half of the screen |
 
 Shadow colours are tinted only on API 28+. On API 26–27 they stay grey, which is accepted.
@@ -143,23 +149,22 @@ Shadow colours are tinted only on API 28+. On API 26–27 they stay grey, which 
 | Component | Signature (Kotlin) | Visual (dp / sp) | States and motion |
 |---|---|---|---|
 | `BloomCard` | `(modifier, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit)` | as Cards in 3.3 | none |
-| `BoardCard` | `(modifier, content: @Composable BoxScope.() -> Unit)` | as the board card in 3.3 | none |
-| `CapsulePill` | `(icon: @Composable () -> Unit, text: String, onClick: (() -> Unit)?, modifier)` | 40 dp high, 20 dp radius, white, 1 dp hairline, padding start 9 / end 13, gap 6, Roboto 15 sp ExtraBold; shadow 2 dp accent @ 8% | press scale (Press.kt) |
-| `BloomChip` | `(style: ChipStyle = Normal, modifier, leading: (@Composable () -> Unit)? = null, text: String)`; `enum ChipStyle { Normal, Hot, Muted }` | 40 dp min height, 20 dp radius, padding 9/11, gap 5, white, **no border**, shadow 10 dp accent @ 13%, Roboto 16 sp ExtraBold Ink. **Hot:** accent fill, white text, 4 dp accent @ 14% halo, shadow 14 dp accent @ 32%. **Muted:** text `TextSecondary`. | Hot→Normal crossfade 200 ms. `pop()`: scale 1→1.15→1, 220 ms spring (S5 calls it on each chain step). Reduce motion: no pop. |
+| `CapsulePill` | `(icon: @Composable () -> Unit, text: String, onClick: (() -> Unit)?, modifier)` | 40 dp high, 12 dp radius, fill accent @ 8%, no border, no shadow, padding start 9 / end 13, gap 6, Roboto 15 sp ExtraBold | press scale (Press.kt) |
+| `BloomChip` | `(style: ChipStyle = Normal, modifier, leading: (@Composable () -> Unit)? = null, text: String)`; `enum ChipStyle { Normal, Hot, Muted }` | 40 dp min height, **100 dp min width with the content centred**, 12 dp radius, padding 9/11, gap 5, fill accent @ 8%, **no border, no shadow**, Roboto 16 sp ExtraBold Ink. **Hot:** accent fill, white text, shadow 14 dp accent @ 28%, no halo. **Muted:** fill Ink @ 5%, text `TextSecondary`. | Hot→Normal crossfade 200 ms. `pop()`: scale 1→1.15→1, 220 ms spring (S5 calls it on each chain step). Reduce motion: no pop. |
 | `HeartsRow` | `(full: Int, of: Int = 3, size: Dp = 26.dp, breakingIndex: Int = -1)` | the kit heart path in a 24 viewBox; full `HeartRed` with a white highlight ellipse (centre 7.4, 8.4; radii 2.2 × 1.4; −38°; alpha .5); empty `HeartEmpty`; gap 4 dp | **Breaking:** the two halves split (±2.4, +1.4 in viewBox units, rotate ∓16°) with three short crack strokes, over 320 ms, then settle to empty. **Gained** (`full` rises after a revive): scale 0→1.2→1, 300 ms. Reduce motion: 150 ms crossfade. Semantics: "2 of 3 hearts". |
-| `RoundAction` | `(icon: ImageVector, label: String, onClick, modifier, badge: Int? = null, glowing: Boolean = false, enabled: Boolean = true)` | 64 dp white circle, icon 28 dp in accent, shadow 16 dp accent @ 16%; label 14 sp SemiBold `TextSecondary` 8 dp below. **Badge:** min 26 dp, 13 dp radius, accent fill, white 14 sp ExtraBold, 2 dp white border, offset (+6, −6) from the top-right corner. | **Glowing:** label turns accent and ExtraBold; inset 3 dp accent ring plus two halo rings (8 dp at 13%, 16 dp at 6%); the halo breathes 0.6→1.0 alpha over 1.6 s, repeating. Reduce motion: static halo. Disabled: alpha 0.4. |
-| `WordArt` | `(text: String, modifier, maxSize: Dp = 58.dp, maxWidth: Dp = 330.dp, rim: Color = LocalGardenTheme.current.rim, fill: Brush = PraiseGold)` | Nunito 900. Size = `min(maxSize, floor(maxWidth / (len × 0.58 + 0.7)))`. Three layers: (1) rim: text filled and stroked with `rim`, stroke = size × 0.24, round joins, offset y +size × 0.075; (2) white stroke, size × 0.15, round joins; (3) fill `PraiseGold` = vertical gradient `#FFE98A` at 0.08, `#FFB81C` at 0.5, `#FF5F8F` at 1.0. Drop shadow 9 dp `#1D2A4D` @ 22%, y +5. | **Enter:** scale 0.6→1.08→1.0 (spring, damping 0.5, stiffness 400) with alpha 0→1 over 120 ms; hold 1,100 ms; fade out 250 ms. Reduce motion: fade 150 ms in, hold, fade 150 ms out. Sized in **dp**, so Larger text does not change it (it is a picture with its own width rule). |
+| `RoundAction` | `(icon: ImageVector, contentDescription: String, onClick, modifier, badge: Int? = null, glowing: Boolean = false, enabled: Boolean = true)` | 64 dp white circle, icon 28 dp in accent, shadow 16 dp accent @ 16%. **No visible label:** `contentDescription` names the button for TalkBack (S5 gives the strings). **Badge:** min 26 dp, 13 dp radius, accent fill, white 14 sp ExtraBold, 2 dp white border, offset (+6, −6) from the top-right corner. | **Glowing:** inset 3 dp accent ring plus two halo rings (8 dp at 13%, 16 dp at 6%); the halo breathes 0.6→1.0 alpha over 1.6 s, repeating. Reduce motion: static halo. Disabled: alpha 0.4. |
+| `WordArt` | `(text: String, modifier, maxSize: Dp = 58.dp, maxWidth: Dp = 330.dp, rim: Color = WordArtRim, fill: Brush = PraiseOrange)` | Nunito 900. Size = `min(maxSize, floor(maxWidth / (len × 0.58 + 0.7)))`. Three layers: (1) rim: text filled and stroked with `rim`, stroke = size × 0.24, round joins, offset y +size × 0.075; (2) white stroke, size × 0.15, round joins; (3) fill `PraiseOrange` = vertical gradient `PraiseOrangeTop` `#FFC98A` at 0 to `PraiseOrangeBottom` `#F25A2C` at 1.0. The rim is `WordArtRim` `#B8400E` everywhere: on the page and on a celebration. Drop shadow 9 dp `#1D2A4D` @ 22%, y +5. | **Enter:** scale 0.6→1.08→1.0 (spring, damping 0.5, stiffness 400) with alpha 0→1 over 120 ms; hold 1,100 ms; fade out 250 ms. Reduce motion: fade 150 ms in, hold, fade 150 ms out. Sized in **dp**, so Larger text does not change it (it is a picture with its own width rule). |
 | `StarArc` | `(filled: Int, landed: Int = 5, scale: Float = 1f)` | five stars of 34, 42, 50, 42, 34 dp; y offsets 16, 6, 0, 6, 16; rotations −14, −7, 0, 7, 14°; 2 dp apart. Star on: gradient `#FFE766`→`#FFAE00`, white stroke 1.5/24 of its size, a `#0F2F86` @ 35% copy offset +1.3/24 below, white glint stroke. Off: `#E9EDF5`→`#C9D0DE`. | A star appears when `index < landed`: scale 0→1.25→1.0 over 280 ms (spring). S7 raises `landed` every 120 ms. Reduce motion: fade 150 ms. Semantics: "4 of 5 stars". |
 | `ChestIcon` | `(size: Dp, open: Boolean = false)` | kit `chest()`: body `#FFC94D`, lid `#FFB400`, outline `#7A4E00` at 1.5/24, white lock plate | Open: lid rotates −28° around its back hinge, 240 ms. Reduce motion: swap. |
 | `MiniFlower` / `ArrowGlyph` | `(size: Dp, petal = PetalPink, core = PetalGold)` / `(size: Dp, color: Color)` | kit `miniFlower()` (5 ellipses rx 3.9, ry 5.5 at cy 6.7 rotated 72°, core r 3.3) and `arrowGlyph()` (2.8 stroke, round cap) in a 24 viewBox | none |
-| Pills | `PrimaryPill`, `SoftPill`, `OutlinePill`, `GhostButton`, `WhitePill`, `GlassPill`: each `(text, onClick, modifier, leading: ImageVector? = null, enabled = true)` | **Primary:** 56 dp, accent fill, white 18 sp ExtraBold, shadow 18 dp accent @ 28%. **Soft:** 48 dp white, Ink 16 sp, 1 dp hairline, small shadow. **Outline:** 48 dp white, accent 16 sp, 2 dp accent border. **Ghost:** 48 dp transparent, `TextSecondary` 16 sp. **White** (on a celebration): 58 dp, 29 dp radius, white, accent 19 sp ExtraBold, shadow 22 dp `#081C3C` @ 32%. **Glass** (on a celebration): 48 dp, white @ 12% fill, white 16 sp Bold, text shadow `#051428` @ 35%. | Press scale from Press.kt. Disabled: alpha 0.4, no shadow. |
+| Pills | `PrimaryPill`, `SoftPill`, `OutlinePill`, `GhostButton`, `WhitePill`, `OutlineOnColour`, `TextAction`: each `(text, onClick, modifier, leading: ImageVector? = null, enabled = true)` | **Primary:** 56 dp, accent fill, white 18 sp ExtraBold, shadow 18 dp accent @ 28%. **Soft:** 48 dp, fill accent @ 8%, Ink 16 sp, no border, no shadow. **Outline:** 48 dp white, accent 16 sp, 2 dp accent border. **Ghost:** 48 dp transparent, `TextSecondary` 16 sp. **White** (on a celebration): 56 dp, 28 dp radius, white, accent 19 sp ExtraBold, shadow 22 dp `#081C3C` @ 30%. **OutlineOnColour** (2× coins on a celebration): 44 dp high with a 48 dp touch target, 22 dp radius, no fill, 2 dp white @ 85% border, white 16 sp Bold, icon 18 dp. **TextAction** (Replay, Home and Share on a celebration): icon 18–20 dp and white 16 sp Bold, no fill, text shadow `#051428` @ 35%, 48 dp touch target. | Press scale from Press.kt. Disabled: alpha 0.4, no shadow. |
 | `CelebrationBackground` | `(modifier, center: DpOffset = DpOffset(180.dp, 380.dp), theme: GardenTheme = LocalGardenTheme.current)` | Gradient as in 3.1. **Rays:** 12 ellipses (rx alternating 54/40 dp, ry 260 dp) centred 260 dp above `center`, white at 6.5% / 4%, rotated i·30°+15° around `center`. **Glow:** radial, r 200 dp, white 26%→6% at 55%→0. **Petals:** the 16 positions and two white deco flowers of kit `burst()`. | Rays turn 360° in 60 s. Petals drift +12 dp and sway ±6° over 4 s loops, out of phase. Reduce motion: everything static. Draw with `drawWithCache` and no allocation per frame. |
 | `PetalSprinkle` | `(modifier, trigger: Long)` | kit `sprinkle()`: 6 petals and 2 deco flowers in a 360 × 100 dp box, top −14 dp around the word art | On each new `trigger`, burst outward 400 ms, then fade 600 ms. Reduce motion: fade only. |
 | Progress | `BloomProgressBar(fraction, color = accent)`, `GoldProgressBar(fraction)`, `ProgressRing(fraction, size = 64.dp, label: String)` | **Bars:** 10 dp high, 5 dp radius; track `SurfaceBorder` (Bloom) or white @ 25% (Gold); Gold fill `#FFD866`→`#FFB400`. **Ring:** stroke 7 dp, track `SurfaceBorder`, accent arc with round cap from 12 o'clock; label Nunito 900 at 0.24 × size. | Fill animates 600 ms, FastOutSlowIn; Reduce motion: 150 ms |
 | `BloomToggle` | `(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled = true)` | track 52 × 32 dp, 16 dp radius, off `SurfaceBorder`, on accent; thumb 24 dp white with a 1 dp shadow, 4 dp inset | thumb slides 150 ms. The whole row is the touch target. |
 | `SegmentedTabs` | `(options: List<String>, selected: Int, onSelect: (Int) -> Unit)` | 48 dp, 24 dp radius, accent @ 8% fill, 4 dp padding; selected segment white with a shadow 6 dp accent @ 16%, Ink 15 sp Bold; the others `TextSecondary` | selection slides 200 ms; Reduce motion: instant |
-| `SettingsRow` | `(icon: ImageVector, label: String, isNew: Boolean = false, value: String? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)?)` | 56 dp min height, padding 0/4, icon 24 dp `TextSecondary`, gap 14, label 16 sp Medium, hairline under it. **NEW badge:** 10 sp ExtraBold white on `HeartRed`, 8 dp radius, padding 3/6, 6 dp after the label. | none |
-| `BloomNavBar` | `(items: List<NavItem>, selected: Screen, onSelect: (Screen) -> Unit)` | 96 dp high including the gesture inset, white, hairline top, shadow upward 18 dp accent @ 6%; items 68 dp wide; icon in a 60 × 32 dp pill (16 dp radius); label 12.5 sp SemiBold. **Active:** accent, ExtraBold, pill fill accent @ 12%. | pill fades in 150 ms. S5 wires it; S4 decides when it shows. |
+| `SettingsRow` | `(icon: ImageVector, label: String, isNew: Boolean = false, value: String? = null, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)?)` | 56 dp min height, padding 0/4, icon 24 dp `TextSecondary`, gap 14, label 16 sp Medium, a 1 dp Ink @ 7% line under it. **NEW badge:** 10 sp ExtraBold white on `HeartRed`, 8 dp radius, padding 3/6, 6 dp after the label. | none |
+| `BloomNavBar` | `(items: List<NavItem>, selected: Screen, onSelect: (Screen) -> Unit)` | 96 dp high including the gesture inset, white, no border, a 1 dp Ink @ 6% line on top and no shadow; items 68 dp wide; icon in a 60 × 32 dp pill (16 dp radius); label 12.5 sp SemiBold. **Active:** accent, ExtraBold, pill fill accent @ 12%. | pill fades in 150 ms. S5 wires it; S4 decides when it shows. |
 | Touch | `Modifier.bloomTouchTarget()` | `minimumInteractiveComponentSize()`, or 48 dp min on both axes | none |
 
 ### 3.5 Comfort (D9, F10)
@@ -259,7 +264,7 @@ Under the sections, keep the offline note, which already shows only when ads and
 4. **Components.** Build every row of 3.4 in `ui/design/`.
    - Each component file gets `@Preview`s for Meadow and Lagoon, plus Reduce motion where it changes anything.
    - Drawing (hearts, stars, chest, flower, glyph, celebration) uses `Canvas` or `drawWithCache`, with paths built once.
-   - `WordArt`: draw three `Text` layers in a `Box`, using `TextStyle(drawStyle = Stroke(width, join = StrokeJoin.Round))` for the strokes and `TextStyle(brush = PraiseGold)` for the fill.
+   - `WordArt`: draw three `Text` layers in a `Box`, using `TextStyle(drawStyle = Stroke(width, join = StrokeJoin.Round))` for the strokes and `TextStyle(brush = PraiseOrange)` for the fill.
      - Convert `size` with `Dp.toSp()`, so the system font scale does not change it.
      - Semantics: `clearAndSetSemantics {}` by default. Pass `announce = true` for the outcome word art (S7), which sets `contentDescription` and `liveRegion = Polite`.
 5. **Old widgets.** Re-skin `SectionCard` as `BloomCard`, `PrimaryButton` as `PrimaryPill`, `SoftButton` as `SoftPill`, and `ToggleRow` / `ActionRow` as `SettingsRow`. Keep the old names as wrappers until no caller is left, then delete them. Callers today: Home, the hubs, Dialogs and Settings.
@@ -368,4 +373,4 @@ Performance: the gallery scrolls at 60 fps (Profile GPU rendering, no red bars),
 | ×1.2 on top of system font 200% clips somewhere. | **Fix the layout (min heights, wrapping). Do not cap the scale.** |
 | The old `Widgets.kt` names are used in many files. | **Keep wrappers during S1. S4–S7 move their screens to the new names, and the last spec deletes the wrappers.** |
 | Name clash: `GameScreen.kt` already has a public `HeartsRow` (up to 5 hearts) and a private `RoundAction`. | **The new ones live in `ui.design`. Import them by package. S5 deletes the old ones when it rebuilds the game screen. The new `HeartsRow`'s `of` takes `maxHeartsThisRun` (3–5).** |
-| A colour fails 4.5:1 for white text. | **Garden accents already meet 4.5:1 (Color.kt comment). If a derived tone is used for text (`rim`), check it at 14 sp and darken towards `#0B1640` if needed.** |
+| A colour fails 4.5:1 for white text. | **Garden accents already meet 4.5:1 (Color.kt comment). If a derived tone is ever used for text, check it at 14 sp and darken towards `#0B1640` if needed.** |

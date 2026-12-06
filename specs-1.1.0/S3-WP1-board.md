@@ -1,7 +1,8 @@
 # S3 · WP-1: the living board
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 9 (F2, F3), 18 (board and blocked screens) and 26 (build changes).
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. Pages 9 (F2, F3), 18 (board and blocked screens) and 26 (build changes).
+> - **Changed 6 Dec (evening):** redrawn for direction A. The arrow lines and dots stay as they are today; B's geometry (0.15k round lines, rounded bends, stems on the cleared board) is gone.
 > - **Decision:** D8, a neutral sightline.
 > - **Branch:** `feat/v1.1-engagement-upgrade`. Build after S2.
 > - **Size:** L.
@@ -15,8 +16,8 @@ The board is the hero. Every tap should feel good, and progress should be visibl
 - A blocked arrow shows clearly what stopped it, without words.
 - Big boards can be zoomed, so they stay readable at any age.
 
-This spec gives `ArrowCanvas` the B look and these behaviours. It also gives other screens two non-interactive boards:
-- the cleared board as a little garden, for the celebration trophy;
+This spec keeps `ArrowCanvas`'s lines and dots as they are today (direction A is drawn to match them) and adds these behaviours. It also gives other screens two non-interactive boards:
+- the cleared board in flowers, for the celebration card;
 - a static preview, for Home.
 
 Flows and decisions it delivers: F2 (look, press, release, clear), F3 (the blocked tap), D8. It also covers Section E WP-1: pinch-zoom and pan, the press-down ray preview, and the petal scatter.
@@ -24,8 +25,7 @@ Flows and decisions it delivers: F2 (look, press, release, clear), F3 (the block
 ## 2. Scope
 
 **In**
-- Arrow geometry and colours in B.
-- Garden-tinted dots.
+- Arrow geometry and dots as today (direction A), with the new dot rules.
 - Persistent blooms.
 - Arrow states: rest, press, hint, blocked and escape.
 - The neutral sightline.
@@ -36,7 +36,7 @@ Flows and decisions it delivers: F2 (look, press, release, clear), F3 (the block
 - Performance.
 
 **Out**
-- The board card, the board shake and the chips: S5.
+- The board's place on the page, the board shake and the chips: S5.
 - Hero board behaviour on Home: S4.
 - Celebration layout: S7.
 - Sounds: S2. S3 only calls `vm.onArrowPressed`.
@@ -54,13 +54,13 @@ Flows and decisions it delivers: F2 (look, press, release, clear), F3 (the block
   - `onArrowPressed`;
   - the clear delay;
   - starting the bloom swell at the last escape.
-- `ui/theme/Color.kt`: add `Stem #8CC7A1` and `Leaf #5DAF80`.
+- `ui/theme/Color.kt`: add `Stem #8CC7A1` and `Leaf #5DAF80` (S7's garden bed uses them).
 
-**From S1:** `LocalGardenTheme` (accent, dot), `LocalReduceMotion` and `RoundAction`'s styling, which the zoom pill reuses.
+**From S1:** `LocalGardenTheme` (accent), `LocalReduceMotion` and `RoundAction`'s styling, which the zoom pill reuses.
 
 ## 3. The design
 
-Images: `img/board.png` shows press, blooms and dots; `img/stuck.png` shows blocked and hint; `img/outcome.png` shows the trophy garden; `img/day0.png` shows the tap marker.
+Images: `img/board.png` shows press, blooms and dots; `img/stuck.png` shows blocked and hint; `img/outcome.png` shows the cleared board in flowers; `img/day0.png` shows the tap marker.
 
 Measurements are in cells: `k` = cell size in px. The source is `kit.js` `board()` and `arrowShape()`.
 
@@ -68,11 +68,11 @@ Measurements are in cells: `k` = cell size in px. The source is `kit.js` `board(
 
 | Part | Rule |
 |---|---|
-| Line | width **0.15k**. Round caps and round joins. It starts at the tail cell centre, so drop today's `TAIL` overhang; the round cap gives 0.075k. There is **no dp cap**: today's 5 dp cap goes. |
-| Bends | rounded, radius **0.26k**, capped at half of each segment. Built as line-to plus quad-to at each corner. |
-| Head | a filled triangle. The tip sits **0.4k** ahead of the head cell centre, the base 0.03k behind it, and the half-width is **0.25k**. It is outlined in its own colour with a 0.05k round join, which softens the corners. |
+| Line | **as today:** width 0.13k, capped at 5 dp (`STROKE_PER_CELL`, `MAX_STROKE`); butt caps and miter joins; it runs `TAIL` (0.16k) past the tail cell centre. Direction A's file drew 0.085k; the build keeps today's width (Claude, 6 Dec: it reads better at every age and needs no change). |
+| Bends | sharp corners, as today. |
+| Head | **as today:** a filled triangle `HEAD_LENGTH` (2.3) line widths ahead of the head point, with a half-width of `HEAD_HALF_WIDTH` (1.4) line widths. |
 | Colours | line = `ArrowStyle.strokeColor`, head = `ArrowStyle.tipTint`. INK uses `palette.ink` for both, as today. |
-| Dots | on **empty playable cells only**. Not where an arrow lies, not where a bloom is, and not on cells under an active sightline. Radius `min(0.062k, 3 dp)`, colour `LocalGardenTheme.dot`. |
+| Dots | size and colour **as today** (radius `min(0.075k, 3 dp)`, `DotColor`). New: on **empty playable cells only**, so not where an arrow lies, not where a bloom is, and not on cells under an active sightline. |
 | Grid | only when Grid is on: today's 1 dp `GridLine` rects. |
 | Max cell | keep 64 dp. |
 
@@ -80,7 +80,7 @@ Measurements are in cells: `k` = cell size in px. The source is `kit.js` `board(
 
 Every arrow with `state == ESCAPED` draws a bloom at its **head cell**. It comes from board state, so it survives restore and rotation.
 
-The bloom has radius **r = 0.37k** and these parts:
+The bloom has radius **r = 0.3k** and these parts:
 
 - **Petals:** five petal ellipses at (cx, cy − 0.5r), with rx 0.37r and ry 0.54r, rotated i·72° + rot, where rot = (col·29 + row·47) mod 72.
   - Fill: a radial gradient centred at the petal's bottom, `#FF6E9D` → (0.6) `#FF97B8` → `#FFC6D8`.
@@ -103,9 +103,9 @@ Blooms are the same pink in every garden: they are the game's signature. The pet
 
 ### 3.4 The sightline (D8: neutral)
 
-While an arrow is pressed, draw a dashed line from tip + 0.18k straight to the **board edge**:
+While an arrow is pressed, draw a **dotted** line from tip + 0.18k straight to the **board edge**:
 
-- **Line:** accent, 0.075k wide, dashes 0.13k/0.13k, round caps, alpha 0.8.
+- **Line:** accent round dots at alpha 0.8: a stroke 0.075k wide with round caps and the dash pattern (0.1 px, 0.21k), so each dot is 0.075k across and the dots are 0.21k apart.
 - **Chevron:** at edge + 0.36k beyond the edge. Two arms of 0.2k, 0.085k wide.
 - **Layer:** drawn **under** arrows and blooms, above dots. It looks the same whether the path is free or blocked. It never turns red or green, and the dots along the whole line are hidden so it reads clean.
 - **Cancelled:** when the finger moves beyond touch slop or a second finger lands. Then there is no tap.
@@ -113,10 +113,10 @@ While an arrow is pressed, draw a dashed line from tip + 0.18k straight to the *
 
 ### 3.5 Zoom and pan (F2 "Look")
 
-- **Pinch:** zooms 1×–2.4× around the focal point. Pan works only when zoom is above 1×, clamped so the board never leaves its card.
+- **Pinch:** zooms 1×–2.4× around the focal point. Pan works only when zoom is above 1×, clamped so the board never leaves its area.
 - **Taps:** map through the inverse transform.
 - **Gestures:** one gesture loop. The first finger down starts a possible press. A second finger switches to transform: the press is cancelled and no tap happens. Movement beyond slop while zoomed means pan. A finger up without either means a tap.
-- **Reset pill:** when zoom is above 1.05×, show a **"1×" pill** at the top-end of the board card, 8 dp inset. It is 40 dp high, white, accent text 15 sp ExtraBold, with the chip shadow, and its touch target is 48 dp. Tapping it animates back to 1× in 250 ms (Reduce motion: instant). TalkBack label: "Reset zoom".
+- **Reset pill:** when zoom is above 1.05×, show a **"1×" pill** at the top-end of the board area, 8 dp inset. It is 40 dp high with 12 dp corners, white, accent text 15 sp ExtraBold, with `RoundAction`'s shadow (it floats over the board), and its touch target is 48 dp. Tapping it animates back to 1× in 250 ms (Reduce motion: instant). TalkBack label: "Reset zoom".
 - **Saved state:** `BoardZoomState(scale, offset)` uses `rememberSaveable` keyed by `boardSeq`. A new board starts at 1×. Rotation keeps the zoom (S8).
 
 ### 3.6 Board clear cascade (F2 "Clear")
@@ -130,13 +130,12 @@ When the last arrow escapes:
 
 ### 3.7 Boards for other screens
 
-**`ClearedGardenBoard(board: Board, modifier, bloomRadius: Float = 0.5f, ground: Boolean = true)`**
-- Non-interactive. It draws the cleared board as a little garden. Source: kit `board({stems: true})` and `img/outcome.png`.
-- **Ground:** a rounded panel (16 dp corners) with the garden tint gradient.
-- **Stems:** along **every** arrow's body path. Colour `Stem #8CC7A1`, width 0.13k, round caps and joins, bends with radius 0.26k.
-- **Leaf:** one `Leaf #5DAF80` leaf per arrow on its **longest straight run**, only if that run is at least 1.5k long. It sits at 45% of the run, length 0.46k, alternating sides by arrow index, angled about 35° off the stem.
-- **Blooms:** a bloom at each head (3.2), with radius `bloomRadius × k`.
-- **Uses:** S7's trophy (on a white card, 8 dp padding) and the garden-complete bed.
+**`ClearedGardenBoard(board: Board, modifier, bloomRadius: Float = 0.36f, ground: Boolean = true)`**
+- Non-interactive. It draws the cleared board in flowers. Source: kit `outcomeA()` in `screens.js`, and `img/outcome.png`.
+- **Ground:** a flat `#F1F4FB` panel with 16 dp corners and 12 dp padding.
+- **Dots:** on every cell without a bloom, as on the board (3.1).
+- **Blooms:** a bloom at each head (3.2), with radius `bloomRadius × k`. No lines, stems or leaves.
+- **Uses:** S7's clear card, inside its white card.
 - **Gestures:** none. Semantics: decorative (`clearAndSetSemantics {}`).
 
 **`BoardPreview(board: Board, palette: GardenPalette, modifier)`**
@@ -165,9 +164,9 @@ When the last arrow escapes:
 | Fact | path:line | Quoted line |
 |---|---|---|
 | Line is 0.13 of a cell… | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:69` | `private const val STROKE_PER_CELL = 0.13f` |
-| …capped at 5 dp (remove the cap) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:70` | `private val MAX_STROKE = 5.dp` |
-| Head sizes in line widths (replace with cell-based sizes) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:78` | `private const val HEAD_HALF_WIDTH = 1.4f` |
-| Butt caps and miter joins (become round) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:368` | `drawPath(path, color, alpha = alpha, style = Stroke(strokeWidth, cap = StrokeCap.Butt, join = StrokeJoin.Miter))` |
+| …capped at 5 dp (keep) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:70` | `private val MAX_STROKE = 5.dp` |
+| Head sizes in line widths (keep) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:78` | `private const val HEAD_HALF_WIDTH = 1.4f` |
+| Butt caps and miter joins (keep) | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:368` | `drawPath(path, color, alpha = alpha, style = Stroke(strokeWidth, cap = StrokeCap.Butt, join = StrokeJoin.Miter))` |
 | Dots are grey and 0.075 of a cell | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:271` | `val dot = min(cell * 0.075f, MAX_DOT.toPx())` |
 | Petal bursts are transient: nothing stays on the board | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:97` | `private class Bloom(val at: Offset, val petals: Int, var life: Float, val maxLife: Float)` |
 | Taps fire on finger up, with no press state and no zoom | `app/src/main/java/com/aweagle/arrowbloom/ui/components/ArrowCanvas.kt:260` | `detectTapGestures { tap ->` |
@@ -180,14 +179,14 @@ When the last arrow escapes:
 ## 5. Build steps
 
 1. **Geometry** (`BoardGeometry.kt`). Write pure functions over cells:
-   - `roundedPolyline(points, radius)` and `arrowHead(head, dir, k)`;
    - `sightlineEnd(head, dir, cols, rows)` and `contactPoint(blockerCell, dir, k)`;
-   - `bloomRotation(col, row)` and `longestRun(body)`.
+   - `bloomRotation(col, row)`.
+   - Keep today's arrow line and head maths; move it into the cached path build (3.8).
 
    Make them pure and unit-tested (section 8). Build into a supplied `Path` so nothing is allocated per frame.
 2. **Painter** (`BoardPainter.kt`). Write `DrawScope` functions:
    - `drawDots`, `drawArrowRest`, `drawArrowPressed`, `drawHint`;
-   - `drawBlockedTrace`, `drawBloom`, `drawStem`, `drawLeaf`;
+   - `drawBlockedTrace`, `drawBloom`;
    - `drawSightline`, `drawRipple`, `drawTapMarker`.
 
    Colours come from `GardenTheme` and `ArrowStyle`.
@@ -228,19 +227,14 @@ No prefs and no Remote Config.
 ## 8. Tests
 
 **`BoardGeometryTest`**
-- The head tip is 0.4k ahead of the head centre in each of the 4 directions.
-- The bend radius is capped at half of a short segment: 0.26k on a 0.4k segment gives 0.2k.
+- The line width is `min(0.13k, 5 dp)` and the head is 2.3 line widths long: today's numbers, kept.
 - `sightlineEnd` reaches the edge cell boundary in all 4 directions, including from a cell at the very edge.
 - `contactPoint` is at the blocker centre − 0.16k.
 - `bloomRotation(3, 5)` = (3·29 + 5·47) mod 72 = 322 mod 72 = **34**.
-- `longestRun`:
-  - an L-shaped body of runs 3 and 1 picks the run of 3;
-  - a run shorter than 1.5k means no leaf;
-  - a run of exactly 1.5k means a leaf.
 
 **`ZoomMathTest`**
 - Scale is clamped to [1, 2.4].
-- Pan is clamped so the board never leaves the card.
+- Pan is clamped so the board never leaves its area.
 - The inverse transform maps a tap at (x, y) back to the right cell at 1×, 2× and 2.4×.
 
 **`GestureRulesTest`** (pure state machine)
@@ -259,7 +253,7 @@ Save in `evidence/1.1.0/S3/`:
 - `board-blocked.png`: red, bumped back, trace and burst. Compare with `img/stuck.png`.
 - `board-hint.png`: glow and rings.
 - `board-zoom-2x.png`: 2.4× with the 1× pill.
-- `trophy.png`: `ClearedGardenBoard` for a cleared 7 × 9.
+- `cleared-board.png`: `ClearedGardenBoard` for a cleared 7 × 9, as in S7's white card.
 - `cascade.mp4`: the last escape, the cascade and the celebration entrance.
 - `perf-endless.png`: the Profile GPU rendering bars during a cascade on a 15-column board.
 
@@ -283,8 +277,8 @@ Accessibility checks:
 
 | Question or risk | Decision |
 |---|---|
-| Lines at 0.15k get thick on tiny boards; Level 1 has 64 dp cells, so the line is 9.6 dp. | **As designed: bold and friendly on small boards. The 64 dp max cell already bounds it.** |
-| A bloom on an empty cell could look like an obstacle. | **Blooms are small (radius 0.37k), sit under arrows, and arrows visibly fly over them. If testers still confuse them, Claude adds one line to How to play.** |
+| Direction A's file drew thinner lines (0.085k) than today's. | **Keep today's 0.13k, at most 5 dp (Claude, 6 Dec): readable at 70, and no code change. Ajay can still ask for the thinner line.** |
+| A bloom on an empty cell could look like an obstacle. | **Blooms are small (radius 0.3k), sit under arrows, and arrows visibly fly over them. If testers still confuse them, Claude adds one line to How to play.** |
 | `setShadowLayer` blur on paths is not hardware-accelerated below API 28. | **Do not use blur. Use the offset strokes described.** |
 | TalkBack users cannot pick a single arrow on a canvas. | **Out of scope for 1.1.0, as today. Note it in the journal as a known limit.** |
 | The cascade adds 380 ms before the outcome. | **Approved as the "board blooms" moment. A tap during the cascade skips straight to the celebration.** |

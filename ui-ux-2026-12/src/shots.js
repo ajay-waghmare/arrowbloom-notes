@@ -1,4 +1,4 @@
-// Renders each approved screen (design B) to its own PNG for the build specs: ../../specs-1.1.0/img/<name>.png.
+// Renders each approved screen (direction A, the kit default) to its own PNG for the build specs: ../../specs-1.1.0/img/<name>.png.
 // Usage: node shots.js. Needs Chrome (CHROME overrides the path). Phones at 1 px = 1 dp, saved at 2x.
 const fs = require("fs");
 const path = require("path");
@@ -14,7 +14,7 @@ const names = ["day0", "home", "board", "stuck", "outcome", "l1", "firstWin", "f
 for (const n of names) {
   const isTab = n === "tablet";
   const html = S[n]().replace(/zoom:0\.[0-9]+/, "zoom:1");
-  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${K.CSS} html,body{background:#fff;margin:0} .ph,.tab{box-shadow:none}</style></head><body>${html}</body></html>`;
+  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${K.CSS}${K.DIRCSS[K.dir()]} html,body{background:#fff;margin:0} .ph,.tab{box-shadow:none}</style></head><body>${html}</body></html>`;
   const f = path.join(tmp, "shot-" + n + ".html");
   fs.writeFileSync(f, doc, "utf8");
   const w = isTab ? 1300 : 380, h = 820;

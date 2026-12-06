@@ -1,7 +1,8 @@
 # S4 · WP-2: Home and day 0
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 8 (F1), 14 (F7 for the cards), 17 (Home screens) and 26 (build changes). Screens: `img/day0.png`, `img/home.png`, `img/l1.png`, `img/firstWin.png`.
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. Pages 8 (F1), 11 (F7 for the cards), 18 (Home screens) and 26 (build changes).
+> - **Changed 6 Dec (evening):** direction A changes only the look, through S1's tokens: white cards with no border, soft tinted pills and chips, a page that fades from a trace of the garden tint to white. Home's layout and content are as before. Screens: `img/day0.png`, `img/home.png`, `img/l1.png`, `img/firstWin.png`.
 > - **Decisions:** D2 (day 0 lands on Home with a live board; tab bar after Level 1; Daily and chest after Level 3) and D7 (no ad buttons before Level 3; never the biggest button).
 > - **Branch:** `feat/v1.1-engagement-upgrade`. Build after S3.
 > - **Size:** L.
@@ -16,7 +17,7 @@ card and an ad button, and the board in the middle is a picture: tapping it does
 - Level 1 is a guaranteed win, so every age group gets the "I can do this" feeling.
 - Features arrive one at a time: the tab bar after Level 1, the Daily and Lucky chest cards after Level 3.
 
-For a returning player, Home gets the clear B hierarchy: three capsules, one garden card with one big button, a Daily and
+For a returning player, Home gets a clear hierarchy: three capsules, one garden card with one big button, a Daily and
 chest pair, and today's quests. Flows and decisions it delivers: F1, the Home half of F5 and F7, D2, D7 on Home. It also
 covers Section E WP-2 and the AB-BUG-05 items in `HomeScreen.kt`.
 
@@ -30,7 +31,7 @@ cleared in the first session.
 - The progressive reveal (D2) as one pure rule.
 - Level 1: the new coach line and the tap marker.
 - The one-time "blocked" lesson on Levels 2 and up.
-- Returning Home in B: capsules, garden card, Daily and Lucky chest cards, quests card, contextual cards, stats.
+- Returning Home in A: capsules, garden card, Daily and Lucky chest cards, quests card, contextual cards, stats.
 - The hardcoded Home strings (AB-BUG-05).
 
 **Out**
@@ -398,7 +399,7 @@ Emulator (Pixel 8 AVD, API 35), a fresh install of the debug build. Save under `
 | Hiding the Daily card until Level 3 hides Daily Bloom from new players for a few minutes. | **Accept: the Calendar tab still plays it; F1 says reveal, don't dump.** |
 | A player who reinstalls loses `heroPraised` and sees "Nice!" once more on the hero board. | **Accept; harmless.** |
 | Upgrading players must not replay lessons they have outgrown. There is no prefs migration code today. | **Add a one-time upgrade step in `ArrowBloomApp.onCreate`: while `ui_v11_migrated` is false, set the three prefs above from `highestCleared`, then set `ui_v11_migrated = true`.** |
-| The wordmark changes from "ARROW BLOOM" capitals to "Arrow Bloom". | **Follow the approved design (B); store graphics are not changed by this spec.** |
+| The wordmark changes from "ARROW BLOOM" capitals to "Arrow Bloom". | **Follow the approved design (A); store graphics are not changed by this spec.** |
 | Word art "Nice!" on the hero is English in every language (D4). | **As approved; the caption text is translated.** |
 
 When this spec is done, tell Claude: "S4 ready for Claude's review", with the branch, the commit and the evidence folder.

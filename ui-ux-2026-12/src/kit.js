@@ -1,4 +1,5 @@
-// Arrow Bloom design system v2: direction B "Bloom identity", chosen by Ajay on 6 Dec 2026 (Claude).
+// Arrow Bloom design system v2. Default: direction A "Closest to the screenshots", chosen by Ajay on 6 Dec 2026
+// (evening: "We will go with A only"). B ("Bloom identity") and C ("Every age") stay as setDir("B" | "C") (Claude).
 // Colours are the app's own (ui/theme/Color.kt on feat/v1.1-engagement-upgrade); every garden derives its accent hairline,
 // dot, rim and celebration colours from its palette with theme(). Phone screens are authored at 1 CSS px = 1 dp
 // (360 x 800 dp) and scaled with CSS zoom, so sizes in the mock-ups are real Android sizes.
@@ -129,9 +130,14 @@ function bloom(cx, cy, r, rot, id) {
     `<circle cx="${f(cx - r * 0.09)}" cy="${f(cy - r * 0.1)}" r="${f(r * 0.09)}" fill="#fff" opacity=".75"/></g>`;
 }
 function arrowShape(pts, tip, dx, dy, k, col, headCol) {
-  const g = GEO[DIR];
-  const [hx, hy] = pts[pts.length - 1], hw = k * g.hw, bx = hx - dx * k * 0.03, by = hy - dy * k * 0.03;
-  return `<path d="${roundPath(pts, k * g.bend)}" fill="none" stroke="${col}" stroke-width="${f(k * g.sw)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+  const g = GEO[DIR], sw = Math.min(k * g.sw, g.maxSw || Infinity);
+  const [hx, hy] = pts[pts.length - 1], hw = g.hwPerSw ? sw * g.hwPerSw : k * g.hw, bx = hx - dx * k * 0.03, by = hy - dy * k * 0.03;
+  let line = pts;
+  if (g.tail && pts.length > 1) { // today's line runs past the centre of its tail cell
+    const [x0, y0] = pts[0], [x1, y1] = pts[1], l = Math.hypot(x1 - x0, y1 - y0) || 1;
+    line = [[x0 - (x1 - x0) / l * k * g.tail, y0 - (y1 - y0) / l * k * g.tail], ...pts.slice(1)];
+  }
+  return `<path d="${roundPath(line, k * g.bend)}" fill="none" stroke="${col}" stroke-width="${f(sw)}" stroke-linecap="${g.cap || "round"}" stroke-linejoin="${g.join || "round"}"/>` +
     `<path d="M${f(tip[0])} ${f(tip[1])}L${f(bx - dy * hw)} ${f(by + dx * hw)}L${f(bx + dy * hw)} ${f(by - dx * hw)}Z" fill="${headCol}" stroke="${headCol}" stroke-width="${f(k * 0.05)}" stroke-linejoin="round"/>`;
 }
 
@@ -507,15 +513,18 @@ td b{font-weight:700}
 .notif .ai{width:36px;height:36px;border-radius:10px;background:#237A4B;flex:none;display:flex;align-items:center;justify-content:center}
 `;
 
-// ---- Directions A and C (6 Dec 2026, evening). Ajay compares the three UI directions as separate files before he
-// approves one ("PDF is not clear with A, B and C UI/UX"). B stays the default, so the v3 PDF and the spec images
-// render exactly as before; setDir("A" | "C") switches the look (directions.js). Traits follow assets/v2/direction-*.png.
-let DIR = "B";
+// ---- Directions (6 Dec 2026, evening). Ajay compared the three UI directions as separate files (directions.js) and
+// chose A. A is the default, so the design PDF (v4) and the spec images render in A; setDir("B" | "C") switches the
+// look for the record files. Every script that renders adds DIRCSS[dir()] after CSS. Traits follow
+// assets/v2/direction-*.png, except A's lines, which follow today's app (see GEO.A).
+let DIR = "A";
 const setDir = (d) => { DIR = d; };
 const dir = () => DIR;
 // Arrow geometry in cells: line width, bend radius, half head width, bloom radius; A draws a dotted flight path.
+// A's line is today's (ArrowCanvas.kt: STROKE_PER_CELL 0.13, MAX_STROKE 5 dp, butt caps, miter joins, TAIL 0.16,
+// HEAD_HALF_WIDTH 1.4 line widths). Ajay saw 0.085 in the A file; today's width reads better and needs no code change.
 const GEO = {
-  A: { sw: 0.085, bend: 0.02, hw: 0.2, bloomR: 0.3, dotted: true, dot: "#C5CBD8" },
+  A: { sw: 0.13, maxSw: 5, hwPerSw: 1.4, cap: "butt", join: "miter", tail: 0.16, bend: 0.02, hw: 0.2, bloomR: 0.3, dotted: true, dot: "#C5CBD8" },
   B: { sw: 0.15, bend: 0.26, hw: 0.25, bloomR: 0.37 },
   C: { sw: 0.115, bend: 0.06, hw: 0.24, bloomR: 0.33, dot: "#C5CBD8" },
 };
@@ -565,6 +574,7 @@ const DIRCSS = {
 .cel .rw{background:#fff;border:0;box-shadow:0 14px 30px rgba(8,28,60,.25)}
 .cel .rw .cbt,.cel .rw .amt{color:#8A5A00;text-shadow:none}
 .cel .sec span{background:none}
+.cel .nx{height:56px;border-radius:28px;box-shadow:0 10px 22px rgba(8,28,60,.3)}
 .acol{position:absolute;left:14px;right:14px;top:44px;bottom:28px;display:flex;flex-direction:column;align-items:center;z-index:2}
 .wcard{width:100%;margin-top:12px;background:#fff;border-radius:26px;padding:12px 16px 16px;box-shadow:0 16px 36px rgba(8,28,60,.3);color:${P.ink}}
 .amtA{font:900 30px/1 Nunito;color:#8A5A00}

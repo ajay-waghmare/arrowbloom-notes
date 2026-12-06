@@ -162,4 +162,4 @@ for (const x of DIRS) {
   const r = chrome([ud, "--force-color-profile=srgb", "--virtual-time-budget=5000", "--print-to-pdf=" + pdf, "--no-pdf-header-footer", url], 240000);
   console.log(`${x.id}: pages=${count} overflow ${ov} pdf ${r.status === 0 ? "ok" : "FAIL"} -> ${path.basename(pdf)}`);
 }
-K.setDir("B");
+K.setDir("A"); // back to the default

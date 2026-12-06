@@ -1,8 +1,10 @@
 # S5 · WP-3: navigation and the game screen
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 9 (F2, F3), 18 (board and stuck
->   screens), 25 (UI kit: motion) and 26 (build changes). Screens: `img/board.png`, `img/stuck.png`, `img/l1.png`.
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. Pages 9 (F2, F3), 17 (UI
+>   kit: motion), 18 (board and stuck screens) and 26 (build changes). Screens: `img/board.png`, `img/stuck.png`, `img/l1.png`.
+> - **Changed 6 Dec (evening):** redrawn for direction A: the board sits straight on the page right under the status
+>   row, the praise word art sits under the board, the buttons have no labels, and there is no hint tip.
 > - **Decisions:** D6 (idle hint glow), D9 (Reduce motion and Larger text honoured here).
 > - **Branch:** `feat/v1.1-engagement-upgrade`. Build after S4.
 > - **Size:** M.
@@ -17,8 +19,8 @@ Moving around the app should feel like one place, and the game screen should put
 - The game screen's top half is a column of small, equal items; the chain is hidden until ×2 and called "Combo"; the
   coach is a line of plain text; a blocked tap has no shake and no heart break.
 
-B gives the game screen a fixed grid: top bar, status row, a praise zone that holds one message at a time, the board
-card, and a dock of three round buttons. Flows: F2 (chain), F3 (blocked tap, idle glow, hint). Section E WP-3 in full.
+A gives the game screen a fixed grid: top bar, status row, the board straight on the page, a praise zone under it,
+and three round icon buttons. Flows: F2 (chain), F3 (blocked tap, idle glow, hint). Section E WP-3 in full.
 
 ## 2. Scope
 
@@ -26,8 +28,8 @@ card, and a dock of three round buttons. Flows: F2 (chain), F3 (blocked tap, idl
 - Screen transitions and kept scroll positions.
 - `BloomNavBar` in place of `ArrowBottomNav`.
 - One global `ToastHost` above every screen.
-- The game screen layout: top bar, status row, praise zone, board card, dock.
-- The board shake, the heart break, the chain chip, the idle glow on the Hint button, the hint tip.
+- The game screen layout: top bar, status row, coach zone (coach boards only), board, praise zone, dock.
+- The board shake, the heart break, the chain chip, the idle glow on the Hint button.
 - Renaming "combo" to "chain" in every player-facing string.
 
 **Out**
@@ -46,19 +48,19 @@ card, and a dock of three round buttons. Flows: F2 (chain), F3 (blocked tap, idl
 - `MainActivity.kt`: `Root` uses `AppNavHost`, `BloomNavBar` and the global `ToastHost`.
 - `ui/screens/HubScreens.kt`, `ui/screens/HomeScreen.kt`, `ui/screens/SettingsScreen.kt`: take the hoisted scroll
   state as a parameter instead of `rememberScrollState()`.
-- `ui/GameViewModel.kt`: the idle-glow timer and `hintTip`.
+- `ui/GameViewModel.kt`: the idle-glow timer.
 - `analytics/Analytics.kt`, `res/values*/strings.xml`.
 
 **From earlier specs**
-- S1: `BloomNavBar`, `BloomChip`, `HeartsRow`, `RoundAction`, `BoardCard`, `WordArt`, `PetalSprinkle`, `MiniFlower`,
-  `ArrowGlyph`, `bloomSpring()`, `bloomTween()`, `LocalReduceMotion`, `LocalComfort`.
+- S1: `BloomNavBar`, `BloomChip`, `HeartsRow`, `RoundAction`, `WordArt`, `PetalSprinkle`, `MiniFlower`,
+  `bloomSpring()`, `bloomTween()`, `LocalReduceMotion`, `LocalComfort`.
 - S2: `state.praise: PraiseUi?`, `heartCrack`.
 - S3: `ArrowCanvas`, `BoardZoomState`, `BoardZoomPill`.
 - S4: `state.coach: CoachUi?`, `state.tutorial`, `state.reveal`.
 
 ## 3. The design
 
-### 3.1 Transitions (page 25: "Screens slide by direction")
+### 3.1 Transitions (page 17: "Screens slide by direction")
 
 Replace `Crossfade` with `AnimatedContent(targetState = state.screen)` and this `transitionSpec`:
 
@@ -87,7 +89,7 @@ switch and a rotation keep the position. S6 decides when Gardens jumps to the cu
   max width 328 dp, centred. Bottom offset by screen:
   - hubs with the bar: 96 dp + 12 dp;
   - hubs without the bar (day 0): navigation inset + 24 dp;
-  - GAME: above the dock, so navigation inset + 18 dp + 64 dp + 22 dp (labels) + 16 dp;
+  - GAME: above the dock, so navigation inset + 18 dp + 64 dp + 16 dp;
   - SETTINGS: navigation inset + 24 dp.
   Enter: fade + rise 12 dp (Reduce motion: fade). Life time: 2.2 s, as today. TalkBack: announce the text as a polite
   live region.
@@ -101,20 +103,21 @@ Edge to edge. Top padding = the status bar inset (36 dp on the reference phone);
 |---|---|---|
 | Top bar | 56 dp | Back (`.ib` 48 dp, accent icon 26 dp) · centred title block · gear (48 dp, opens Settings). Side padding 6 dp. |
 | Status row | 50 dp (6 dp top padding) | Three columns `1fr auto 1fr`, side padding 10 dp: arrows-left chip (start), hearts (centre), chain chip (end). |
-| Praise zone | 72 dp | One message at a time (3.5). |
-| Board card | the rest, down to 16 dp above the dock | `BoardCard`, 12 dp side margins, 24 dp radius, the board centred inside with 12 dp padding. |
-| Dock | 64 dp circles + labels | Bottom = navigation inset + 18 dp. Three `RoundAction`s, 34 dp apart, centred. |
+| Coach zone | 72 dp, only on boards with coach lines (S4) | The coach card (3.5). On every other board this zone does not exist. |
+| Board | the rest: from 8 dp under the status row (or the coach zone) to 10 dp above the praise zone | Straight on the page, **no card**, 12 dp side margins, the board centred. |
+| Praise zone | 72 dp, under the board | The word art (3.5). |
+| Dock | 64 dp circles, no labels | Bottom = navigation inset + 18 dp (20 dp under the praise zone on the reference phone). Three `RoundAction`s, 36 dp apart, centred. |
 
 **Title block:**
 - Line 1: `level_n` "Level 47" (Daily: `daily_number`), `NunitoBlack` 24 sp, Ink, one line.
-- Line 2: `MiniFlower(14.dp)` + the sub line, Roboto 14 sp Bold in the garden's `rim` colour (S1 token). Text:
+- Line 2: the sub line, Roboto 14 sp SemiBold in the garden's accent, with no flower. Text:
   - level in a garden: `level_in_garden`, changed to "%1$s · %2$d of %3$d" ("Lagoon · 7 of 20");
   - endless: the garden name;
   - Daily: `daily_same_for_everyone_short`.
 
 **Status row:**
-- Arrows-left chip: `BloomChip(Normal)` with `ArrowGlyph(20.dp)` + `arrows_left_chip` "%1$d left". Content description:
-  the existing `arrows_left` plurals. Keep the debug long-press (`debugAutoTap`).
+- Arrows-left chip: `BloomChip(Normal)` with today's ↗ arrows icon (20 dp, accent) and the number alone ("5"), as
+  today's chip shows it. Content description: the existing `arrows_left` plurals ("5 arrows left"). Keep the debug long-press (`debugAutoTap`).
 - Hearts: S1 `HeartsRow(full = heartsLeft, of = maxHeartsThisRun.coerceIn(3, 5), size = 26.dp)`. Content description:
   `a11y_hearts` (S1). Keep the debug long-press (`debugWrongTap`).
 - End chip:
@@ -127,39 +130,37 @@ Edge to edge. Top padding = the status bar inset (36 dp on the reference phone);
 ### 3.4 Motion on the game screen
 
 - **Chain chip pop:** when the chain goes up, the number rolls up (`AnimatedContent`, 160 ms) and the chip scales
-  1 → 1.18 → 1 with `bloomSpring()`. At a praise tier (3, 5, 8, 12, 16) the halo flashes once (alpha 14% → 30% →
-  14%, 300 ms). When the chain resets it turns Muted with no animation ("resets silently", F3).
-- **Board shake (F3):** on every `blockedEvent`, the board card moves horizontally `0, +6, −6, +4, −4, +2, 0` dp over
-  240 ms. Reduce motion: no shake; the card's border turns `AccentError` for 300 ms instead.
+  1 → 1.18 → 1 with `bloomSpring()`. At a praise tier (3, 5, 8, 12, 16) it pops a second time, 200 ms later. When the chain resets it turns Muted with no animation ("resets silently", F3).
+- **Board shake (F3):** on every `blockedEvent`, the board moves horizontally `0, +6, −6, +4, −4, +2, 0` dp over
+  240 ms. Reduce motion: no shake; S3's red halo on the blocked arrow carries the signal.
 - **Heart break:** on a blocked tap, S1's `HeartsRow(breakingIndex = heartsLeft)` plays the break (the heart that was
   just lost), with S2's `heartCrack`. Reduce motion: the heart turns empty with a 150 ms fade.
 - **Revive glow:** add an optional `glowFrom: Int = -1` parameter to S1's `HeartsRow`: hearts from that index on get
   a gold halo (`StarGold` at 40%, 8 dp) that fades over 600 ms. The view model sets `heartGlow = HeartGlow(from, seq)`;
   S7 sets it when a revive adds hearts. Reduce motion: the halo shows without the fade-out animation for 600 ms.
 
-### 3.5 The praise zone: one message at a time
+### 3.5 The coach zone and the praise zone
 
-The zone shows at most one of these, in this priority:
+Direction A keeps words off the board's mistakes: a blocked tap and a hint show no text (3.6). Two zones remain:
 
-1. **Coach card** (`state.coach`, S4): `.coach` style: 24 dp side insets, white, 2 dp accent border, 20 dp radius,
+1. **Coach card** (`state.coach`, S4), in the coach zone above the board: `.coach` style: 24 dp side insets, white, 2 dp accent border, 20 dp radius,
    padding 10 / 14 dp, shadow 20 dp accent at 16%. A bulb icon (26 dp, accent), then the title in Bold and the body in
    Regular, 16 sp, line height 1.3. Fades in 200 ms; fades out 200 ms.
-2. **Hint tip** (`state.hintTip`, 3.6): `.tipp` pill: 44 dp high, 22 dp radius, white, padding 12 / 16 dp, bulb 20 dp,
-   `tip_free_arrow` "The glowing arrow is free" in 15 sp Bold (the words in Ink, the icon in accent).
-3. **Word art** (`state.praise`, S2): `WordArt(maxSize = 46.dp)` centred, with `PetalSprinkle(trigger = praise.seq)`.
+2. **Word art** (`state.praise`, S2), in the praise zone under the board: `WordArt(maxSize = 46.dp)` centred and
+   rotated −4°, with `PetalSprinkle(trigger = praise.seq)`. It never covers an arrow.
    It springs in (scale 0.6 → 1, `bloomSpring()`), holds 1,100 ms, then fades out 250 ms. A newer line replaces it
    at once. Reduce motion: fade in and out only.
 
-When a higher-priority message arrives, the lower one hides at once. The board never moves when a message comes or
-goes: the zone keeps its 72 dp.
+The board never moves when a message comes or goes: each zone keeps its 72 dp for the whole board.
 
 ### 3.6 Hints and the idle glow (F3, D6)
 
 - **Dock:** Hint (`Icons.Filled.Lightbulb`, badge = `hintsRemaining + hintBank`), Grid (`Icons.Filled.Tag`, glowing
   while the grid is on), Restart (`Icons.Filled.Refresh`). Use S1's `RoundAction`. Delete `GameScreen`'s private
-  `RoundAction` and public `HeartsRow`.
+  `RoundAction` and public `HeartsRow`. The buttons have no visible labels; their content descriptions are
+  `a11y_hint_button` ("Hint, 3 left"), `grid` and `restart`.
 - **Hint pressed** (today's `vm.hint()` flow is unchanged): while `hintArrowId` is set (4 s, `HINT_MS`), the Hint button
-  shows `glowing = true` and the praise zone shows the hint tip.
+  shows `glowing = true`. There is no tip: the glowing arrow and its rings (S3) are the message.
 - **Idle glow (F3 "Idle 20 s: the Hint button glows. No pop-up."):**
   - The view model starts a 20 s timer when a board starts and restarts it on every tap.
   - When it fires, set `state.idleGlow = true`: the Hint button shows `glowing = true` and pulses 1 → 1.06 → 1 every
@@ -172,12 +173,12 @@ goes: the zone keeps its 72 dp.
 ### 3.7 Larger text, small screens and accessibility
 
 - With Larger text or a system font scale of 1.3 or more:
-  - the arrows-left chip shows the glyph and the number only (the content description keeps the full text);
+  - the chain chip shows the flower and "×8" only (the content description keeps the full text);
   - the title block keeps one line each, with ellipsis.
 - Screen height below 700 dp: the praise zone shrinks to 56 dp (word art `maxSize` 38 dp) and the dock circles to
-  56 dp. The board card takes what is left.
-- Every control is at least 48 × 48 dp. TalkBack order: back, title, gear, arrows left, hearts, chain, praise zone
-  (polite live region), board, Hint, Grid, Restart.
+  56 dp. The board takes what is left.
+- Every control is at least 48 × 48 dp. TalkBack order: back, title, gear, arrows left, hearts, chain, coach card, board,
+  praise zone (polite live region), Hint, Grid, Restart.
 
 ## 4. Today in the code (`85682bc`)
 
@@ -209,10 +210,10 @@ goes: the zone keeps its 72 dp.
 2. **Bar:** replace `ArrowBottomNav` with `BloomNavBar` inside S4's `AnimatedVisibility`. Delete `ArrowBottomNav` when
    unused.
 3. **Global `ToastHost`** (3.2). Remove the two old calls.
-4. **Game screen grid** (3.3): top bar, status row, praise zone, board card, dock. Place `BoardZoomPill` at the board
-   card's top end, 8 dp inside.
+4. **Game screen grid** (3.3): top bar, status row, coach zone (coach boards only), board, praise zone, dock. Place
+   `BoardZoomPill` at the board's top end, 8 dp inside.
 5. **Motion** (3.4): chain pop, board shake, heart break.
-6. **Praise zone** (3.5) and **hint tip and idle glow** (3.6): `hintTip: Boolean` and `idleGlow: Boolean` in
+6. **Zones** (3.5) and **idle glow** (3.6): `idleGlow: Boolean` in
    `GameUiState`; the timer in the view model (cancel it in `onCleared`, on pause and when an overlay opens).
 7. **Strings** (section 6), then the tests and the proof.
 
@@ -222,9 +223,8 @@ New (English; add de, es, ja, ko, pt-rBR and tr; `AllStringsTranslatedTest` must
 
 | Key | English |
 |---|---|
-| `arrows_left_chip` | %1$d left |
 | `a11y_chain` | Chain of %1$d |
-| `tip_free_arrow` | The glowing arrow is free |
+| `a11y_hint_button` (plurals) | Hint, %1$d left |
 
 Changed text ("combo" becomes "chain" everywhere a player reads it; update all seven languages):
 
@@ -239,6 +239,7 @@ Changed text ("combo" becomes "chain" everywhere a player reads it; update all s
 
 Reused: `nav_home`, `nav_gardens`, `nav_calendar`, `nav_quests`, `nav_shop`, `level_n`, `daily_number`,
 `daily_same_for_everyone_short`, `difficulty_easy`, `hint`, `grid`, `restart`, `arrows_left`, `loading_board`.
+`grid` and `restart` become the buttons' content descriptions, since the buttons have no visible labels in A.
 Keys keep their names (no code churn); only the texts change.
 
 ## 7. Settings, Remote Config and analytics
@@ -257,8 +258,8 @@ No prefs, no Remote Config.
   - `tapResetsTheTimer` (19 s, tap, 19 s → no glow);
   - `neverWhileCoachShows`, `neverWithOverlayOpen`, `neverOnClearedOrFailedBoard`;
   - `loggedOncePerBoard`.
-- `PraiseZoneArbiterTest` (pure): coach beats tip beats word art; a new praise replaces the old one; the zone is empty
-  when all three are null.
+- `GameZonesTest` (pure): the coach zone exists only on boards with coach lines and keeps its height for the whole
+  board; a new praise replaces the old one; the praise zone is empty when `praise` is null.
 - `NavTransitionTest` (pure function `transitionFor(from, to, reduceMotion)` returning a small enum): every row of the
   table in 3.1, and every pair with `reduceMotion = true` → `FADE_150`.
 - `ToastOffsetTest` (pure): the offset for each screen in 3.2.
@@ -268,11 +269,11 @@ No prefs, no Remote Config.
 
 Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S5/`:
 
-- `game-l47.png` next to `img/board.png`: the grid, chips, word art in the praise zone, the dock.
-- `stuck.png` next to `img/stuck.png`: one heart left, the Hint button glowing, the tip.
-- `l1.png` next to `img/l1.png`: the coach card in the praise zone and the Easy chip.
+- `game-l47.png` next to `img/board.png`: the grid, chips, the board on the page, word art under it, the dock.
+- `stuck.png` next to `img/stuck.png`: one heart left, the Hint button glowing, no words.
+- `l1.png` next to `img/l1.png`: the coach card in the coach zone above the board, and the Easy chip.
 - `blocked.mp4` (screenrecord, about 4 s): a blocked tap with the shake and the heart break; then the same with
-  Reduce motion on (red border, no shake).
+  Reduce motion on (the red halo on the arrow, no shake).
 - `idle.mp4` (about 25 s): no taps for 20 s, the Hint button starts to glow; a tap stops it.
 - `nav.mp4` (about 15 s): tab switches, Home → game → Home, Settings in and out; scroll Gardens down, play, come back:
   the position is kept.
@@ -286,7 +287,7 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S5/`:
 - Transitions follow 3.1 and become 150 ms fades with Reduce motion; scroll positions survive a game round trip.
 - One toast host serves every screen, Settings included.
 - The game screen matches `img/board.png`, `img/stuck.png` and `img/l1.png` at 360 dp.
-- The idle glow, the hint tip, the shake and the heart break behave as in 3.4–3.6.
+- The idle glow, the shake and the heart break behave as in 3.4–3.6; no tip and no words on a blocked tap.
 - No player-facing "combo" remains in English; all seven languages updated; `AllStringsTranslatedTest` passes.
 - The tests in section 8 pass; the evidence in section 9 is committed.
 
@@ -299,5 +300,6 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S5/`:
 | 3. Renaming "combo" in achievements may confuse players who earned "10× Combo". | **Rename; the achievement ids do not change, so nothing is lost.** |
 | 4. The idle glow could feel like nagging. | **It is silent, on one button, and stops on any tap (F3: "help without nagging").** |
 | 5. A toast above an overlay can cover the celebration's buttons. | **Offset rules in 3.2 keep it above the dock area; S7 checks its own layout with a toast showing.** |
+| 6. Buttons without labels (direction A) are harder for some players. | **Follow A: icons only, each with a content description. If testers miss what # does, Claude adds one coach line (S4) at review.** |
 
 When this spec is done, tell Claude: "S5 ready for Claude's review", with the branch, the commit and the evidence folder.

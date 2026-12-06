@@ -1,4 +1,5 @@
-// Arrow Bloom target screens in design B ("Bloom identity", chosen by Ajay on 6 Dec 2026). Mock-ups at 1 px = 1 dp.
+// Arrow Bloom target screens. They render in the kit's direction: A ("Closest to the screenshots"), chosen by Ajay on
+// 6 Dec 2026, evening, is the default. Mock-ups at 1 px = 1 dp.
 // Data is illustrative: a returning player on day 12, Lagoon garden (levels 41-60), Level 47, Daily Bloom #48.
 // Grafts from the other directions: praise word art sits ABOVE the board (never over an arrow) and the "5 left"
 // wording and the "No hearts lost · No hints" checks come from C; the soft borderless chips come from A. Claude.
@@ -156,9 +157,9 @@ S.gardenDone = () => phone(`${burst(180, 300)}
   <div class="tro" style="top:196px">${gardenBed()}</div>
   <div class="rw" style="top:410px"><div class="r1" style="height:60px">${chest(42)}<div><div class="cbt" style="margin:0 0 6px">100★ chest opened</div><div class="amt" style="font-size:22px;white-space:nowrap">+400 coins · +4 hints</div></div></div></div>
   <div style="position:absolute;left:12px;right:12px;top:498px;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(8,28,60,.3);z-index:2;${tv("ORCHARD")}">
-    <div style="height:84px;background:linear-gradient(135deg,${G.ORCHARD[0]},#FFD3AE);position:relative"><svg width="336" height="84" style="position:absolute;left:0;top:0">${decoFlower(292, 40, 22, 10, "#FFB27A", "#FFC94D")}${decoFlower(250, 58, 13, 40, "#FF9A5A", "#FFE08A", 0.9)}${decoFlower(44, 30, 10, 20, "#FFC79E", "#FFC94D", 0.8)}</svg>
+    <div style="height:84px;background:linear-gradient(135deg,${G.ORCHARD[0]},#FFD3AE);position:relative"><svg width="336" height="84" style="position:absolute;left:0;top:0">${decoFlower(292, 40, 22, 10, "#FFB27A", "#FFC94D")}${decoFlower(250, 58, 13, 40, "#FF9A5A", "#FFE08A", 0.9)}${decoFlower(204, 22, 10, 20, "#FFC79E", "#FFC94D", 0.8)}</svg>
       <div style="position:absolute;left:18px;top:16px"><div class="k2">Next garden</div><div class="t1" style="color:var(--acc);margin-top:4px">Orchard</div></div></div>
-    <div class="sub" style="padding:10px 18px 12px">Levels 21–40 · new colours, new board shapes</div></div>
+    <div class="sub" style="padding:10px 18px 12px;text-shadow:none">Levels 21–40 · new colours, new board shapes</div></div>
   <div class="nx" style="top:652px;color:${G.ORCHARD[2]}">Enter Orchard${ic("chev", 22, "currentColor", 2.8)}</div>
   <div class="sec" style="top:719px"><span>${ic("share", 20, "#fff", 2.2)}Share</span><span>${ic("home", 20, "#fff", 2.2)}Home</span></div>`, { pal: "MEADOW", cel: true });
 
@@ -266,7 +267,7 @@ function outcomeA(d) {
   const T = theme(d.pal);
   const ws = Math.min(58, Math.floor(330 / (d.word.length * 0.58 + 0.7)));
   const fb = board({ cols: d.cols, rows: d.rows, cell: Math.round(d.cell * 0.96), pad: 12, arrows: d.arrows, ground: ["#F1F4FB", "#F1F4FB"], groundR: 16, bloomR: 0.36, acc: T.acc });
-  const line = d.checks.map((c, i) => (i ? c.toLowerCase() : c)).join(", ");
+  const line = d.checks.join(" · "); // each check stays its own translated string (no lower-casing, no comma grammar)
   return phone(`${burst(180, 330)}<div class="acol">
   <span class="chip3">${d.chip}</span>
   <div style="margin-top:4px">${wordArt(d.word, ws, ...K.waCols(), "wc", K.rimFor(d.pal, true))}</div>

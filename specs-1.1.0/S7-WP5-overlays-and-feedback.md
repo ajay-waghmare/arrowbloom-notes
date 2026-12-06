@@ -1,9 +1,11 @@
 # S7 · WP-5: the celebration, the fail sheet and the hint offer
 
 > **For Gemini**
-> - **Design:** Arrow Bloom design PDF v3, approved by Ajay on 6 Dec 2026. Pages 9–10 (F3, F4), 12 (F6), 18–19
->   (outcome, first win, fail screens), 21 (garden complete) and 26 (build changes). Screens: `img/outcome.png`,
->   `img/firstWin.png`, `img/fail.png`, `img/gardenDone.png`.
+> - **Design:** Arrow Bloom design PDF v4, approved by Ajay on 6 Dec 2026, UI direction A. Pages 9–10 (F3, F4), 11
+>   (F6), 19 (clear, fail, garden complete) and 26 (build changes). Screens: `img/outcome.png`, `img/firstWin.png`,
+>   `img/fail.png`, `img/gardenDone.png`.
+> - **Changed 6 Dec (evening):** redrawn for direction A: the clear is one centred column with a single white card (the
+>   cleared board in flowers, coins, New best, the chest bar); 2× coins, Replay and Home sit under the Next pill.
 > - **Decisions:** D6 (mercy hint), D7 (2× coins becomes a small chip; no ad buttons before Level 3; never the biggest
 >   button).
 > - **Branch:** `feat/v1.1-engagement-upgrade`. Build after S6.
@@ -16,8 +18,8 @@ stars pop, then "Watch Ad · 2× Coins" sits above "Next level" at the same size
 hearts" and offers an ad as the primary button. Nothing marks a finished garden.
 
 The approved design turns the clear into a full-screen moment in the garden's colour: word art, five stars landing one
-by one on rising chimes, the cleared board as a little garden, coins counting up, the chest bar, and one big "Next"
-button. A fail becomes "So close!" with the progress kept in view and a kind way back. Flows: F3 (last heart, fail
+by one on rising chimes, one white card holding the cleared board in flowers, the coins counting up and the chest bar,
+and one big "Next" button. A fail becomes "So close!" with the progress kept in view and a kind way back. Flows: F3 (last heart, fail
 twice), F4 (outcome and next), F6 (garden complete), F5 (the Daily clear). Section E WP-5.
 
 ## 2. Scope
@@ -42,9 +44,9 @@ twice), F4 (outcome and next), F6 (garden complete), F5 (the Daily clear). Secti
 - `data/Prefs.kt`, `analytics/Analytics.kt`, `res/values*/strings.xml`.
 
 **From earlier specs**
-- S1: `CelebrationBackground`, `PetalSprinkle`, `WordArt`, `StarArc`, `ChestIcon`, `WhitePill`, `GlassPill`,
-  `GoldProgressBar`, `ProgressRing`, `NunitoBlack`, `LocalGardenTheme` (`celebrationTop`, `celebrationDeep`,
-  `celebrationRim`).
+- S1: `CelebrationBackground`, `PetalSprinkle`, `WordArt` (`WordArtRim`), `StarArc`, `ChestIcon`, `WhitePill`,
+  `OutlineOnColour`, `TextAction`, `SoftPill`, `GhostButton`, `BloomProgressBar`, `ProgressRing`, `NunitoBlack`,
+  `LocalGardenTheme` (`celebrationTop`, `celebrationDeep`).
 - S2: `starChime(i)`, `coinTick()`, `coinClink()`, `bloomMotif()`, `flameWhoosh()`, `fanfare()`, `failNotes()`,
   `chestPop()`, the praise lines and `VoicePlayer`.
 - S3: `ClearedGardenBoard`. S4: `state.reveal.adOffers`. S5: `heartGlow`, the global toast.
@@ -55,22 +57,25 @@ twice), F4 (outcome and next), F6 (garden complete), F5 (the Daily clear). Secti
 ### 3.1 The celebration (`img/outcome.png`, 360 × 780 dp reference)
 
 A full-screen layer over the game screen (not a new `Screen`). Background: vertical gradient `celebrationTop` (0%) →
-accent (40%) → `celebrationDeep` (100%), with `CelebrationBackground(center = (180, 380))`. White text with a soft
+accent (40%) → `celebrationDeep` (100%), with `CelebrationBackground(center = (180, 330))`. White text with a soft
 shadow (0, 1, 2 dp, `#051428` at 35%). Status bar icons turn light while it shows.
 
-| Element | Top (dp) | Spec |
-|---|---|---|
-| Chip | 46 | `.chip3`: 32 dp high, 16 dp radius, `#081C5C` at 20%, 1 dp white 28% border; white `MiniFlower(16.dp)` (gold core) + `cel_chip_level` "Lagoon · Level 47" (14 sp Bold). Daily: `daily_number`. |
-| Word art | `160 − ws × 1.45` | `WordArt(outcome.praiseText, maxSize = 58.dp, rim = celebrationRim)` where `ws` is its computed size ("Fabulous!" → 55 → top 80). |
-| Stars | 148 | `StarArc(filled = stars, landed = n, scale = 1)`: sizes 34, 42, 50, 42, 34 dp, the outer ones 16 dp lower. |
-| Checks | 206 | Up to two, from this order: `check_first_bloom` "First bloom" (first clear ever), `no_hearts_lost` "No hearts lost" (existing key), `check_no_hints` "No hints". Each with a white check (18 dp); a 60%-white dot between them; 16 sp SemiBold. |
-| Trophy | 242 | `.tro`: white, 24 dp radius, 8 dp padding, shadow 40 dp `#081C3C` at 40%. Inside: `ClearedGardenBoard(board, bloomRadius = 0.5f)` fitted into at most 336 × 280 dp. |
-| Reward card | 534 | `.rw`: 12 dp side margins, 22 dp radius, white at 10%, 1 dp white 24% border, padding 6 / 14 / 12 dp. Row 1 (52 dp): coin icon 30 dp, the amount `+54` (`NunitoBlack` 30 sp), the `new_best` pill when `isNewBest` (26 dp, `#FFC94D` on `#4A3000`, 14 sp ExtraBold), and at the end the 2× chip (3.2). Row 2: `ChestIcon(30.dp)`, `chest_to_garden` "1★ to the Lagoon chest" (14 sp Bold) and "29/30" on the right (SemiBold, 85%), then the gold bar (`.bar3`: 10 dp, white 25% track, `#FFD866` → `#FFB400`). |
-| Next | 652 | `.nx`: 24 dp side margins, 58 dp high, white, accent text 19 sp ExtraBold, chevron 22 dp, shadow 22 dp `#081C3C` at 32%. Text: `next_level` (exists); first win: `level_n` "Level 2". |
-| Replay · Home | 719 | `.sec`: two equal 48 dp pills, white at 12%, white 16 sp Bold, icons 20 dp: `replay` and `nav_home`. |
+Everything sits in one centred column: 14 dp side margins, from 44 dp below the top of the screen to 28 dp above the
+navigation inset. From top to bottom:
 
-On phones taller or shorter than 780 dp, keep the order and the gaps, anchor the Next and Replay rows to the bottom
-(navigation inset + 13 dp for Replay), and scale the trophy to fit between the checks and the reward card.
+| Element | Gap above | Spec |
+|---|---|---|
+| Chip | top of the column | `.chip3`: 32 dp high, 16 dp radius, `#081C5C` at 20%, 1 dp white 28% border; text only: `cel_chip_level` "Lagoon · Level 47" (14 sp Bold). Daily: `daily_number`. |
+| Word art | 4 dp | `WordArt(outcome.praiseText, maxSize = 58.dp)` with S1's defaults (orange fill, `WordArtRim`). "Fabulous!" → 55 dp. |
+| Stars | −14 dp (tucked under the word art) | `StarArc(filled = stars, landed = n, scale = 0.8f)`: 27, 34, 40, 34, 27 dp. |
+| Check line | 10 dp | 16 sp SemiBold: up to two checks, in this order, joined by " · ": `check_first_bloom` "First bloom" (first clear ever), `no_hearts_lost` "No hearts lost" (existing key), `check_no_hints` "No hints". Each check stays its own string, so no language needs grammar between them. No check: no line, and the card moves up. |
+| White card | 12 dp | Full column width, 26 dp radius, white, padding 12 / 16 / 16 dp, shadow 16 dp `#081C3C` at 30%. Inside, top to bottom: **(1)** `ClearedGardenBoard(board, bloomRadius = 0.36f)` (S3: the flat `#F1F4FB` panel), centred, with the cell `min(36 dp, 276 dp / cols, 236 dp / rows)`, so the panel fits a 300 × 260 dp box (a 7 × 9 board: cell 26 dp, panel 206 × 258 dp); **(2)** 10 dp lower, a centred row with 10 dp gaps: coin icon 30 dp, the amount `+54` (`NunitoBlack` 30 sp, `#8A5A00`) and, when `isNewBest`, the `new_best` pill (28 dp high, 14 dp radius, `#E3F4E8`, a check icon 14 dp and the text in `#237A4B`, 13 sp ExtraBold); **(3)** 10 dp lower, a row with 8 dp gaps: `ChestIcon(22.dp)`, `chest_to_garden` "1★ to the Lagoon chest" (14 sp Bold, Ink, takes the free width) and "29/30★" (14 sp Bold, `TextSecondary`); **(4)** 8 dp lower, `BloomProgressBar` in the accent. |
+| Next | pinned to the bottom of the column | `WhitePill`, full column width: 56 dp, 28 dp radius, accent text 19 sp ExtraBold, chevron 22 dp, shadow 22 dp `#081C3C` at 30%. Text: `next_level` (exists); first win: `level_n` "Level 2". |
+| Bottom row | 12 dp | 46 dp high, centred, 18 dp gaps: the 2× chip (3.2) when it shows, then two `TextAction`s, `replay` and `nav_home` (white 16 sp Bold, icons 18 dp, 48 dp touch targets). |
+
+On phones taller or shorter than 780 dp, keep the order and the gaps, and keep Next and the bottom row pinned to the
+bottom of the column. The free space sits between the white card and Next; when there is none, the cleared board in
+the card shrinks to fit.
 
 **Choreography** (a tap anywhere outside the buttons jumps to the end; the buttons work from the first frame):
 
@@ -80,9 +85,9 @@ On phones taller or shorter than 780 dp, keep the order and the gaps, anchor the
 | 150 | The chip drops in (8 dp, fade). |
 | 200 | The word art springs in (scale 0.6 → 1, `bloomSpring()`), with `PetalSprinkle`. The voice starts at `praiseVoiceAtMs` (S2). |
 | 450, then every 120 | Each filled star lands (scale 1.4 → 1, fade in) with `starChime(i)` and a haptic tick. Empty stars are there from the start at 35% white. |
-| after the last star + 100 | The checks fade in; the trophy rises 16 dp with a fade (300 ms). |
+| after the last star + 100 | The check line fades in; the white card rises 16 dp with a fade (300 ms). |
 | + 200 | The amount counts up from 0 over 600 ms (`coinTick()` at most 12 times, then `coinClink()`); the chest bar fills from the old to the new stars (500 ms). |
-| + 300 | The Next pill and the Replay · Home row fade in. |
+| + 300 | The Next pill and the bottom row fade in. |
 
 Reduce motion: everything appears at once after a 150 ms fade; one chime; the amount shows its final value.
 
@@ -90,10 +95,12 @@ Reduce motion: everything appears at once after a 150 ms fade; one chime; the am
 
 - Shown only when `reveal.adOffers` (Level 3 and up), ads are on, a rewarded ad is ready (or loading), the coins earned
   are above 0 and not yet doubled.
-- `.x2`: 48 dp high, 24 dp radius, 2 dp white 80% border, white 15 sp ExtraBold, an ad icon 20 dp, `x2_coins_chip`
-  "2× coins". It is never as big as the Next pill.
-- Tap: `vm.watchAdToDoubleWinCoins()` (unchanged). On success the amount counts up again to the doubled value and the
-  chip fades out. This replaces the full-width button above Next (`Dialogs.kt:160`).
+- `OutlineOnColour` (S1), first in the bottom row under Next: 44 dp high with a 48 dp touch target, 22 dp radius, 2 dp
+  white 85% border, no fill, white 16 sp Bold, an ad icon 18 dp, `x2_coins_chip` "2× coins". It is never as big as the
+  Next pill.
+- Tap: `vm.watchAdToDoubleWinCoins()` (unchanged). On success the amount in the white card counts up again to the
+  doubled value and the chip fades out; Replay and Home stay centred. This replaces the full-width button above Next
+  (`Dialogs.kt:160`).
 
 ### 3.3 Variants
 
@@ -101,11 +108,11 @@ Reduce motion: everything appears at once after a 150 ms fade; one chime; the am
 Level 1", checks "First bloom" · "No hints", no "New best", no 2× chip, chest row "10★ to the Meadow chest" 5/15, Next
 "Level 2".
 
-**Daily clear:** chip `daily_number`; word art "Brilliant!" (S2) with `bloomMotif()`; row 2 of the reward card shows a
-flame (26 dp) with `streak_days` (plurals) and `streak_next_milestone` (S6) instead of the chest. At a milestone (7,
+**Daily clear:** chip `daily_number`; word art "Brilliant!" (S2) with `bloomMotif()`; the chest row of the white card
+shows a flame (22 dp) with `streak_days` (plurals) and `streak_next_milestone` (S6) instead of the chest. At a milestone (7,
 30, 100) the flame does one whoosh (`flameWhoosh()`, scale 1 → 1.3 → 1) and the line reads `streak_milestone` "%1$d
 days! A new milestone." The Next pill becomes `share` with a share icon (shares `outcome.shareText`, S6 format); the
-`.sec` row is `nav_calendar` · `nav_home`. When the shield was used, keep today's `shield_used` line under the checks.
+bottom row's `TextAction`s are `nav_calendar` and `nav_home`. When the shield was used, keep today's `shield_used` line under the checks.
 On close, call `vm.onDailyCelebrationClosed()` (S6's permission ask).
 
 **Repair clear** (S6): as Daily, with the word art "Streak saved!" (`praise_streak_saved`, word art, not translated)
@@ -117,14 +124,14 @@ garden and the garden was not complete before (`highestCleared` crosses `garden.
 
 | Element | Top (dp) | Spec |
 |---|---|---|
-| Chip | 46 | `garden_label` (S4) "Garden %1$d · %2$s" |
-| Word art | 78 | "Full bloom!" (S2), size 52 |
+| Chip | 46 | `.chip3` as in 3.1, with a white `MiniFlower(16.dp)` (gold core) before `garden_label` (S4) "Garden %1$d · %2$s" |
+| Word art | 78 | "Full bloom!" (S2), size 52, with S1's defaults (orange fill, `WordArtRim`) |
 | Line | 160 | `garden_complete_line` "%1$d of %2$d levels · %3$d/%4$d★" (16 sp SemiBold) |
-| Garden bed | 196 | `.tro` card with a 5 × 4 bed of 20 flowers (cell 46 dp), one per level, on the garden tint: stem `Stem` (3.4 dp), one `Leaf` per flower, the flower radius 14 dp × (0.6 + 0.08 × stars) in three pinks (`#FF8FB1`, `#FF6E9D`, `#FFB3CA`) with gold cores. |
-| Chest card | 410 | `.rw` with `ChestIcon(42.dp, open = true)`, `chest_opened` "%1$d★ chest opened" and `reward_coins_hints` "+%1$d coins · +%2$d hints" (`NunitoBlack` 22 sp). Every chest of this garden that is claimable now is claimed here (`vm.claimStarChest` for each, one summed line, `chestPop()`); the card names the highest one. No claimable chest: no card. |
+| Garden bed | 196 | A white card (24 dp radius, 8 dp padding, shadow 40 dp `#081C3C` at 40%) with a 5 × 4 bed of 20 flowers (cell 46 dp), one per level, on the garden tint: stem `Stem` (3.4 dp), one `Leaf` per flower, the flower radius 14 dp × (0.6 + 0.08 × stars) in three pinks (`#FF8FB1`, `#FF6E9D`, `#FFB3CA`) with gold cores. |
+| Chest card | 410 | A white card (12 dp side margins, 22 dp radius, padding 6 / 14 / 12 dp, no border, shadow 14 dp `#081C3C` at 25%) with `ChestIcon(42.dp, open = true)`, `chest_opened` "%1$d★ chest opened" and `reward_coins_hints` "+%1$d coins · +%2$d hints" (`NunitoBlack` 22 sp), both in `#8A5A00` with no text shadow. Every chest of this garden that is claimable now is claimed here (`vm.claimStarChest` for each, one summed line, `chestPop()`); the card names the highest one. No claimable chest: no card. |
 | Next garden | 498 | White card (22 dp radius, 12 dp margins): an 84 dp header in the **next** garden's tint (135° to its petal colour) with two deco flowers, `.k2` `next_garden` "Next garden" and the next garden's name (`NunitoBlack` 28 sp, its accent); below, `next_garden_line` "Levels %1$d–%2$d · new colours, new board shapes" (14 sp `TextSecondary`). |
-| Next | 652 | `.nx` `enter_garden` "Enter %1$s" in the next garden's accent; starts its first level. |
-| Share · Home | 719 | `.sec`: `share` (a short English text: "🌸 I filled the %s garden in Arrow Bloom!" + the store link) and `nav_home`. |
+| Next | 652 | `WhitePill` as in 3.1 (56 dp, 24 dp side margins) with `enter_garden` "Enter %1$s" in the next garden's accent; starts its first level. |
+| Share · Home | 719 | Two `TextAction`s in two equal halves (white 16 sp Bold, icons 20 dp): `share` (a short English text: "🌸 I filled the %s garden in Arrow Bloom!" + the store link) and `nav_home`. |
 
 Sound: `fanfare()` (S2; never blocks input). After level 2,000 (endless) there is no next garden: the card says
 `garden_endless_next` "Endless garden: one more board, always." and Next reads `next_level`.
@@ -132,7 +139,7 @@ Sound: `fanfare()` (S2; never blocks input). After level 2,000 (endless) there i
 ### 3.4 Leaving the celebration
 
 - **Next:** the celebration slides down 24 dp and fades (280 ms) while the next board is already laid out underneath
-  (S5: no screen change); the board card scales 0.96 → 1 with a fade (220 ms). Reduce motion: a 150 ms fade.
+  (S5: no screen change); the board scales 0.96 → 1 with a fade (220 ms). Reduce motion: a 150 ms fade.
 - **Replay:** the same, with the same level.
 - **Home:** S5's GAME → hub transition.
 - **System back:** as today (`Dialogs.kt:113`): next level for levels, Home for the Daily.
@@ -148,11 +155,11 @@ fade). Sound: `failNotes()`; S2's soft "So close!" voice line.
 
 | Part | Spec |
 |---|---|
-| Word art | `WordArt(failPraise ?: "So close!", maxSize = 50.dp)` with a pink fill (vertical `#FFD0DE` → `#E0457B`) and the garden `rim`; it overlaps the sheet's top edge by 54 dp. |
+| Word art | `WordArt(failPraise ?: "So close!", maxSize = 50.dp)` with a pink fill (vertical `#FFD0DE` → `#E0457B`) and `WordArtRim` (S1); it overlaps the sheet's top edge by 54 dp. |
 | Ring | `ProgressRing(cleared / total, size = 112.dp, label = "11/13")` in the accent. |
 | Lines | `fail_cleared_of` "You cleared %1$d of %2$d arrows" (16 sp Bold); when a revive is possible, `fail_keep_progress` "Keep your progress with a revive" (14 sp `TextSecondary`). |
 | Revive row | Two **equal** buttons, 56 dp, gap 10 dp: ad: ad icon + `revive_ad_short` "Revive +2" + a heart; coins: coin icon + `revive_coins_short` "%1$d · Revive" (150). The ad button shows only when `reveal.adOffers` and ads are on; then the coin button fills the row. The coin button is disabled with `revive_need_coins` "Need %1$d coins" when the player has too few. The row hides when `revivesUsed >= maxRevivesPerBoard()`. |
-| Retry | `SoftPill` (white, Ink text) `fail_retry` "Retry the board", full width. Free, as today (`vm.restart()`). |
+| Retry | `SoftPill` (accent at 8%, Ink text) `fail_retry` "Retry the board", full width. Free, as today (`vm.restart()`). |
 | Home | `GhostButton` `nav_home`. |
 | Footer | `revives_left` "Revives left on this board: %1$d" (12 sp), only while revives remain. |
 
@@ -164,8 +171,8 @@ After a revive: the sheet slides away, the hearts come back with S5's gold glow 
 - Count fails per board in prefs: `fail_key` ("L47", or "D" + the Daily date) and `fail_count`. A different key resets
   the count; a clear of that key resets it.
 - When a board starts with `fail_count >= 2` for its key, set `mercyHintReady = true` for that run.
-- While it is ready, the Hint button's badge reads `hint_free_badge` "Free", and S5's praise zone shows the tip
-  `tip_mercy` "Your first hint here is free." for 3 s at the start of the board.
+- While it is ready, the Hint button's badge reads `hint_free_badge` "Free" and its content description is
+  `tip_mercy` "Your first hint here is free." Direction A shows no tip on the board (S5, 3.5).
 - The first hint on that run is free: it uses neither a board hint nor the bank. It still counts as a hint for the stars
   (the "No hints" check and a 5★ clear stay honest). Log `mercy_hint_used`.
 - Once per board start: a second retry after another fail gets a new free hint (the count is now 3 or more).
@@ -284,7 +291,8 @@ Pixel 8 AVD, API 35. Save under `evidence/1.1.0/S7/`:
 - `celebration-reduce-motion.mp4`.
 - `x2.mp4`: the 2× chip with a test ad, the count-up to the doubled amount.
 - `daily-clear.png` and `daily-milestone-7.png` (seeded streak of 6).
-- `mercy.mp4`: fail twice on Level 12, retry, the Free badge and tip, use the hint: badge counts unchanged.
+- `mercy.mp4`: fail twice on Level 12, retry, the Free badge (TalkBack reads `tip_mercy`), use the hint: badge counts
+  unchanged.
 - `hint-offer.png`: the sheet with two equal buttons.
 - `review-after-close.txt`: logcat showing the review rule evaluated after `celebration_action`.
 - `tests.txt`.
