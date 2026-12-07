@@ -68,3 +68,8 @@ Related: [[project-blockbloom-release]], [[feedback-blockbloom-release-process]]
   - `S7` (`13683cd`): `156` tests (`155` pass / `1` skip), Lint `0` err, R8 APK `10,121,818 B`, `check-spec-strings.js` `pass (1 WARN — de cel_chip_level)`.
   - `S8` (`f9cda74`): `159` tests (`158` pass / `1` skip), Lint `0` err, R8 APK `10,149,442 B`, `check-spec-strings.js` `pass (1 WARN — de cel_chip_level)`, `dexdump` verified `0` custom edge-to-edge calls & removed `LockedOrientationActivity`.
 - **Deferred Handoff (`journal/2026-12-07.md` & `specs-1.1.0/reviews/S{2..8}-self-check.md`):** Per Ajay's `2026-12-07` directive, SwiftShader AVD runs were skipped; live `Pixel_8` / `Pixel Tablet` / `Pixel Fold` captures, `sample-{a,b,c}.ogg` voice selection, and `S8 §8` Compose node-tree UI test (`ui-test-junit4`/`robolectric`) are queued for Claude before bumping `versionCode >= 6` post-`~Dec 12`.
+
+
+## `1.0.2 (vc6)` Live on Play `internal` Track Only (`2026-12-07`, `internal/v1.0.2-vc6` @ `0f429ae`)
+- Shipped offline-safe `S1–S8` preview **`1.0.2 (6)`** (`0f429ae`: `VIBRATE`-only, `0` external SDKs, `ADS_ENABLED`/`ANALYTICS_ENABLED`/`BILLING_ENABLED = false`) to Play **`internal`** (`edit 13145757902643737491`, `completed`, `3,995,548` B AAB, `158` pass/`1` skip in `PuzzleGeneratorTest`, `lintRelease` `0` err, `0 .so` 16 KB clean), leaving **`alpha` `1.0.1 (5)` untouched** on its `~Dec 12` `14`-day countdown.
+- Next `versionCode` for post-`~Dec 12` monetized `1.1.0` on `feat/v1.1-engagement-upgrade` is now **`vc7+`**.
