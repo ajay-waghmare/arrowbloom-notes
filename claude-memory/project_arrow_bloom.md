@@ -58,3 +58,13 @@ Daily Bloom, shapes, own icon/colours. **How to apply:** next steps are Ajay's c
 then testers. Saved runs are format v2 (bump the header whenever the generator changes). Keep garden colours
 (do not drift to a plain copy of the reference screens); never copy its levels, icon or captions.
 Related: [[project-blockbloom-release]], [[feedback-blockbloom-release-process]], [[feedback-never-merge-master]].
+
+
+## 2026-12-07 `specs-1.1.0` (`S1–S8`) Code Complete on `feat/v1.1-engagement-upgrade` (`f9cda74`)
+- **All 8 Specs (`S1–S8`) Implemented & Verified Offline:**
+  - `S4` (`d32fb90`): `121` tests (`120` pass / `1` skip), Lint `0` err, R8 APK `9,763,118 B`, `check-spec-strings.js` `pass (0 WARN)`.
+  - `S5` (`b1d2de1`): `132` tests (`131` pass / `1` skip), Lint `0` err, R8 APK `9,783,402 B`, `check-spec-strings.js` `pass (0 WARN)`.
+  - `S6` (`78c8f09`): `149` tests (`148` pass / `1` skip), Lint `0` err, R8 APK `10,078,306 B`, `check-spec-strings.js` `pass (0 WARN)`.
+  - `S7` (`13683cd`): `156` tests (`155` pass / `1` skip), Lint `0` err, R8 APK `10,121,818 B`, `check-spec-strings.js` `pass (1 WARN — de cel_chip_level)`.
+  - `S8` (`f9cda74`): `159` tests (`158` pass / `1` skip), Lint `0` err, R8 APK `10,149,442 B`, `check-spec-strings.js` `pass (1 WARN — de cel_chip_level)`, `dexdump` verified `0` custom edge-to-edge calls & removed `LockedOrientationActivity`.
+- **Deferred Handoff (`journal/2026-12-07.md` & `specs-1.1.0/reviews/S{2..8}-self-check.md`):** Per Ajay's `2026-12-07` directive, SwiftShader AVD runs were skipped; live `Pixel_8` / `Pixel Tablet` / `Pixel Fold` captures, `sample-{a,b,c}.ogg` voice selection, and `S8 §8` Compose node-tree UI test (`ui-test-junit4`/`robolectric`) are queued for Claude before bumping `versionCode >= 6` post-`~Dec 12`.

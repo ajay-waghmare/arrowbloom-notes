@@ -1,0 +1,10 @@
+﻿S1: 14 keys checked, 14 ok
+S2: 15 keys checked, 15 ok
+S3: 2 keys checked, 2 ok
+S4: 30 keys checked, 30 ok
+S5: 8 keys checked, 8 ok
+S6: 59 keys checked, 59 ok
+WARN S7:225 `cel_chip_level` de is identical to the English (translated?)
+S7: 24 keys checked, 24 ok
+S8: 1 keys checked, 1 ok
+RESULT: pass (1 WARN)

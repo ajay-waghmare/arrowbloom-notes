@@ -1,0 +1,27 @@
+﻿ .../com/aweagle/arrowbloom/analytics/Analytics.kt  |   4 +
+ .../main/java/com/aweagle/arrowbloom/data/Prefs.kt |  10 +
+ .../com/aweagle/arrowbloom/ui/GameViewModel.kt     | 259 +++++--
+ .../com/aweagle/arrowbloom/ui/game/GameDock.kt     |  12 +-
+ .../aweagle/arrowbloom/ui/overlays/Celebration.kt  | 773 +++++++++++++++++++++
+ .../aweagle/arrowbloom/ui/overlays/FailSheet.kt    | 305 ++++++++
+ .../arrowbloom/ui/overlays/GardenComplete.kt       | 446 ++++++++++++
+ .../aweagle/arrowbloom/ui/overlays/HintOffer.kt    | 152 ++++
+ .../aweagle/arrowbloom/ui/overlays/OverlayRules.kt | 193 +++++
+ .../com/aweagle/arrowbloom/ui/screens/Dialogs.kt   | 296 +-------
+ .../aweagle/arrowbloom/ui/screens/GameScreen.kt    |  69 +-
+ app/src/main/res/values-de/strings.xml             | 418 +++++------
+ app/src/main/res/values-es/strings.xml             | 426 ++++++------
+ app/src/main/res/values-ja/strings.xml             | 410 +++++------
+ app/src/main/res/values-ko/strings.xml             | 410 +++++------
+ app/src/main/res/values-pt-rBR/strings.xml         | 426 ++++++------
+ app/src/main/res/values-tr/strings.xml             | 418 +++++------
+ app/src/main/res/values/praise.xml                 |   1 +
+ app/src/main/res/values/strings.xml                | 452 ++++++------
+ .../ui/overlays/CelebrationChecksTest.kt           |  23 +
+ .../aweagle/arrowbloom/ui/overlays/ChestRowTest.kt |  24 +
+ .../arrowbloom/ui/overlays/FailSheetRulesTest.kt   |  17 +
+ .../arrowbloom/ui/overlays/GardenCompleteTest.kt   |  40 ++
+ .../arrowbloom/ui/overlays/MercyHintTest.kt        |  49 ++
+ .../arrowbloom/ui/overlays/ReviewTimingTest.kt     |  57 ++
+ .../arrowbloom/ui/overlays/X2ChipRulesTest.kt      |  17 +
+ 26 files changed, 3961 insertions(+), 1746 deletions(-)

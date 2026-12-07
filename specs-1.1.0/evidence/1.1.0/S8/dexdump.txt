@@ -1,0 +1,35 @@
+# S8 Deprecated Edge-to-Edge API DEX Audit (`dexdump -d` on Release R8 APK)
+
+Target methods scanned across every `classes*.dex` inside `app-release.apk`:
+- `android/view/Window;.setStatusBarColor:(I)V`
+- `android/view/Window;.setNavigationBarColor:(I)V`
+- `android/view/Window;.setNavigationBarDividerColor:(I)V`
+
+## Before S8 (`13683cd`, `androidx.activity:activity-compose:1.9.0`, `app-release.apk` = `10,121,818` B)
+Found `4` call sites total across all DEX files (0 in `com.aweagle.arrowbloom.*`, 0 `setNavigationBarDividerColor`, 0 in ad SDKs):
+1. `classes.dex | Ld/q;` (`androidx.activity.EdgeToEdgeApi26` per R8 `mapping.txt:2022`):
+   `4e4b28: invoke-virtual {v4, v2}, Landroid/view/Window;.setStatusBarColor:(I)V`
+2. `classes.dex | Ld/q;` (`androidx.activity.EdgeToEdgeApi26` per R8 `mapping.txt:2022`):
+   `4e4b2e: invoke-virtual {v4, v2}, Landroid/view/Window;.setNavigationBarColor:(I)V`
+3. `classes.dex | Ld/s;` (`androidx.activity.EdgeToEdgeApi29` per R8 `mapping.txt:2048`):
+   `4e4be4: invoke-virtual {v4, v2}, Landroid/view/Window;.setStatusBarColor:(I)V`
+4. `classes.dex | Ld/s;` (`androidx.activity.EdgeToEdgeApi29` per R8 `mapping.txt:2048`):
+   `4e4bea: invoke-virtual {v4, v2}, Landroid/view/Window;.setNavigationBarColor:(I)V`
+
+## After S8 (`f9cda74`, `androidx.activity:activity-compose:1.9.0`, `app-release.apk` = `10,149,442` B)
+Found `4` call sites total across all DEX files (0 in `com.aweagle.arrowbloom.*`, 0 `setNavigationBarDividerColor`):
+1. `classes.dex | Ld/q;` (`androidx.activity.EdgeToEdgeApi26` per R8 `mapping.txt:2026`):
+   `4ee368: invoke-virtual {v4, v2}, Landroid/view/Window;.setStatusBarColor:(I)V`
+2. `classes.dex | Ld/q;` (`androidx.activity.EdgeToEdgeApi26` per R8 `mapping.txt:2026`):
+   `4ee36e: invoke-virtual {v4, v2}, Landroid/view/Window;.setNavigationBarColor:(I)V`
+3. `classes.dex | Ld/s;` (`androidx.activity.EdgeToEdgeApi29` per R8 `mapping.txt:2052`):
+   `4ee424: invoke-virtual {v4, v2}, Landroid/view/Window;.setStatusBarColor:(I)V`
+4. `classes.dex | Ld/s;` (`androidx.activity.EdgeToEdgeApi29` per R8 `mapping.txt:2052`):
+   `4ee42a: invoke-virtual {v4, v2}, Landroid/view/Window;.setNavigationBarColor:(I)V`
+
+## Upstream `androidx.activity` Bytecode Check (`javap -c` on AARs)
+Per S8 §3.4 item 3 & §11 (`Update only if the dexdump shows its calls; ... stable version whose release notes say it no longer calls them on Android 15+`):
+- `1.10.1` (`kotlin-stdlib:1.8.22`): `EdgeToEdgeApi29` calls `setStatusBarColor` & `setNavigationBarColor`; `EdgeToEdgeApi30` still inherits `EdgeToEdgeApi29.setUp()`.
+- `1.12.0` / `1.13.0` (`kotlin-stdlib:2.0.21`): introduces `EdgeToEdgeApi35`, whose `setUp` bytecode STILL emits `Window.setStatusBarColor(I)` (offset 32) and `Window.setNavigationBarColor(I)` (offset 37) to clear colors (`0`) alongside `ProtectionLayout` AND requires upgrading Kotlin `1.9.24 -> 2.0+`.
+- `1.14.0-alpha03` (not yet stable): began migrating `EdgeToEdge.enable()` toward `WindowCompat#enableEdgeToEdge`.
+- **Decision:** Keep `androidx.activity:activity-compose:1.9.0` for `1.1.0` (0 custom calls anywhere in `com.aweagle.arrowbloom.*` or `themes.xml`; zero back/result regression risk per S8 §11). Record Play Console internal-testing advisories once Ajay uploads `1.1.0` bundle.
