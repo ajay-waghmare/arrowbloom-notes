@@ -86,3 +86,10 @@ Related: [[project-blockbloom-release]], [[feedback-blockbloom-release-process]]
 - **Exact Next Steps for Claude:**
   1. Run live AVD/device visual captures across all fixed screens (`Small_Phone` `360x640dp` `-gpu host` + `Pixel_8` + `Tablet` `1280x800` — note `Small_Phone` with `-gpu host` already has fresh `app-debug.apk` build ready; avoid `-gpu auto` & SwiftShader under Windows Gradle contention), plus `sample-{a,b,c}.ogg` voice selection & `S8 §8` Compose UI test.
   2. Decide with Ajay whether to cherry-pick **`ec695b6`** code changes onto an offline branch **`internal/v1.0.3-vc7`** from `0f429ae` (`git diff --name-only e004a30 0f429ae` confirmed `0` overlapping UI files; keep `VIBRATE`-only + `ADS_ENABLED=false` per `Incident #AB-001`) so `internal`/`alpha` testers get the UI fixes before `~Dec 12` Production unlock, or ship in `1.1.0 (vc7+/vc8+)` after updating Firebase/AdMob/Data Safety.
+
+**10 Dec 2026 00:10 IST — `1.0.3 (7)` LIVE on internal + alpha (Claude, Ajay's ask).** Branch `internal/v1.0.3-vc7`
+(`4cba072`): offline vc6 base + `ec695b6` + Claude's `0184362` (Shop crash fix), `898d4f3` (40,000 levels: seasons of 10
+gardens after L2,000, levels 1–2,000 pinned by a SHA-256 test, milestones 10k/20k/40k), `6eed86a` (garden-colour flat
+flowers = option 1, readable cards, centred Day-0, chest rows). Next: Gemini cherry-picks those three onto `feat/v1.1`
+(AB-TASK-11; AB-BUG-08 Shop crash is still there), makes the real Kokoro voice (AB-BUG-09; clips are 200 ms chimes),
+Ajay picks a flower option (`ui-ux-2026-12/flower-options/`). `1.1.0` needs versionCode 8+.
