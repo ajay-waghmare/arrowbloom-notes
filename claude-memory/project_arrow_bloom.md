@@ -100,3 +100,5 @@ for an FTU guide. `50667c0`: rim flowers (BoardGeometry.RIM_CELLS 0.5, rimPoint,
 ftu_hearts_taught/ftu_hint_taught). Branch `internal/v1.0.4-vc8` (= `internal/v1.0.3-vc7`) `4564795`. Voice A still to
 generate (AB-BUG-09; Kokoro generator script written, npm install refused on Claude's laptop). Gemini: AB-TASK-11 adds
 `50667c0`; `1.1.0` needs versionCode 9+.
+
+**Revenue plan (10 Dec 2026)** lives in blockbloom-notes `01-blockbloom/revenue-plan-2026-12/` (https://github.com/ajay-waghmare/blockbloom-notes/blob/journal/01-blockbloom/revenue-plan-2026-12/README.md). Arrow recommendation: monetised 1.1.0 as the first production build, never the offline 1.0.x; Ajay decides.
