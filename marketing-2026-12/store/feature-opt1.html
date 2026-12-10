@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Arrow Bloom feature graphic, option 1: The bloom moment</title>
+<script>
+  // Swap in the final icon here (path relative to this file), or pass ?icon=<path> in the URL.
+  const ICON = 'assets/icon-placeholder.png';
+</script>
+<script src="assets/bloom-kit.js"></script>
+<style>
+  @font-face{font-family:Nunito;src:url(assets/Nunito-var.woff2) format('woff2');font-weight:200 1000}
+  @font-face{font-family:Inter;src:url(assets/Inter-var.woff2) format('woff2');font-weight:100 900}
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden;background:#FAFDFB}
+  .bg{position:absolute;inset:0;background:
+      radial-gradient(520px 380px at 820px 250px,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
+      linear-gradient(180deg,#DDF0E2 0%,#E6F4E9 38%,#FAFDFB 100%)}
+  .icon{position:absolute;left:62px;top:58px;width:92px;height:92px;border-radius:22px;overflow:hidden;
+      box-shadow:0 8px 20px rgba(29,42,77,.16),0 0 0 1px rgba(29,42,77,.06)}
+  .icon img{width:100%;height:100%;display:block}
+  .title{position:absolute;left:58px;top:164px;font-family:Nunito;font-weight:900;font-size:104px;line-height:.92;
+      letter-spacing:-1.5px;color:#1D2A4D}
+  .title .b{color:#237A4B}
+  .tag{position:absolute;left:64px;top:388px;font-family:Inter;font-weight:700;font-size:29px;color:#237A4B;letter-spacing:.2px}
+  svg{position:absolute;left:0;top:0}
+</style></head>
+<body>
+<div class="bg"></div>
+<svg id="art" width="1024" height="500" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="icon"><img id="icon" alt=""></div>
+<div class="title">Arrow<br><span class="b">Bloom</span></div>
+<div class="tag">Tap. Slide. Bloom.</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('icon').src = q.get('icon') || ICON;
+  const { bloomDefs, bloom, petal, arrow, flight, cell, dots, cellsOf, f } = BK;
+  const K = 50, COLS = 6, ROWS = 6, OX = 676, OY = 152;
+  const P = cell(OX, OY, K);
+  // Ink arrows still on the board (cell points, tail first, head last).
+  const ink = [
+    [[0, 5], [0, 3], [1, 3]],
+    [[1, 0], [0, 0], [0, 1]],
+    [[5, 5], [3, 5]],
+    [[5, 0], [5, 2], [4, 2]],
+    [[1, 4], [3, 4]],
+  ];
+  // Where earlier arrows left: their blooms stay on the head cell.
+  const blooms = [[4, 4], [1, 1], [4, 0], [0, 4]];
+  // The hero arrow mid-escape: an L from (4,3) left to column 2, then up and out past the top edge.
+  const hero = [P([4, 3]), P([2, 3]), [P([2, 0])[0], OY - 10]];
+  const used = new Set();
+  ink.forEach((a) => cellsOf(a).forEach((c) => used.add(c)));
+  blooms.forEach(([c, r]) => used.add(c + ',' + r));
+  ['2,0', '2,1', '2,2', '2,3', '3,3', '4,3'].forEach((c) => used.add(c));
+  let s = `<defs>${bloomDefs('b')}<linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".6"/></linearGradient>` +
+    `<radialGradient id="halo"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFE3EC" stop-opacity=".9"/>` +
+    `<stop offset="1" stop-color="#FFE3EC" stop-opacity="0"/></radialGradient>` +
+    `<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#1D2A4D" flood-opacity=".10"/></filter></defs>`;
+  s += `<g transform="rotate(3 ${OX + COLS * K / 2} ${OY + ROWS * K / 2})">`;
+  s += `<rect x="${OX - 20}" y="${OY - 20}" width="${COLS * K + 40}" height="${ROWS * K + 40}" rx="30" fill="url(#panel)" filter="url(#soft)"/>`;
+  s += dots(OX, OY, K, COLS, ROWS, used, '#B9CFC1', 3.6);
+  ink.forEach((a) => { s += arrow(a.map(P), K, '#1D2A4D'); });
+  blooms.forEach(([c, r], i) => { const [x, y] = P([c, r]); s += bloom(x, y, K * 0.3, i * 23 + 7, 'b'); });
+  s += arrow(hero, K, '#237A4B', { glow: '#237A4B', noTail: false });
+  const bx = hero[2][0], by = 74;
+  s += '</g>';
+  // The bloom opening above the rim (drawn unrotated so it stays crisp), with a burst of petals.
+  const BX = bx + 6, BY = by;
+  s += `<circle cx="${BX}" cy="${BY}" r="78" fill="url(#halo)"/>`;
+  s += bloom(BX, BY, 44, 12, 'b');
+  const drift = [[-74, -6, 9, -30, '#FF8FB1'], [66, -20, 8, 40, '#FFC94D'], [88, 20, 7, 70, '#FF8FB1'],
+    [-98, 28, 6, -60, '#8CC7A1'], [54, 42, 6, 20, '#FF8FB1'], [-50, 40, 5, 15, '#FFC94D'], [104, -30, 5, 0, '#8CC7A1']];
+  drift.forEach(([dx, dy, h, rot, col]) => { s += petal(BX + dx, BY + dy, h, rot, col, .9); });
+  document.getElementById('art').innerHTML = s;
+</script>
+</body></html>

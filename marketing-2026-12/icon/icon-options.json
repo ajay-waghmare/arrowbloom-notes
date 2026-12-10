@@ -1,0 +1,104 @@
+{
+ "fontsDir": "../../ui-ux-2026-12/assets/fonts",
+ "intro": "Nine new icon concepts from three independent designers, ranked by an independent judge (out of 110: legibility at 48 px, stand-out in a list and 'arrow puzzle + bloom at a glance' count double). Today's icon is first for comparison. The judge recommends Sunset Step; the top three get refined before the build (page 4 onwards). Pick one, or two to refine side by side.",
+ "sheet": "judge-sheet.png",
+ "current": {
+  "id": "today",
+  "name": "Current icon",
+  "png": "current-icon.png",
+  "score": null
+ },
+ "concepts": [
+  {
+   "id": "d2c3",
+   "name": "Sunset Step",
+   "idea": "A bold navy arrow (the game's own ink) steps up through two corners on sunset orange and meets a big pink bloom at the top right.",
+   "png": "d2c3/icon-512.png",
+   "fg": "d2c3/fg.svg",
+   "mono": "d2c3/mono.svg",
+   "score": 97,
+   "top": true,
+   "verdict": "The boldest read on the sheet: the navy arrow on warm orange stays clear at 32 px, and it shows the real escape moment (the arrow leaves, a flower opens on the rim). The warmest tile in a search list.",
+   "refine": "Background on the praise colours (#FFC98A to #F25A2C to #C8461A); bloom about 15% larger with petal pink and a #B52B65 edge so it holds on orange; bigger arrow head and a shorter bottom foot so it reads as an arrow turning, not a stair; remove the two loose dots; centre the group inside a 60-unit circle.",
+   "recommended": true
+  },
+  {
+   "id": "d3c2",
+   "name": "Bloom Trail",
+   "idea": "A bold navy line arrow escapes up and right out of a pink bloom, with two petals drifting behind, on warm sunny gold.",
+   "png": "d3c2/icon-512.png",
+   "fg": "d3c2/fg.svg",
+   "mono": "d3c2/mono.svg",
+   "score": 91,
+   "top": true,
+   "verdict": "Warm and friendly, with the game's own round-petal bloom; the two drifting petals and the dot speckle at 48 px, and the corner arrow alone looks a little like a share icon.",
+   "refine": "Drop the drifting petals and the dot; a thicker arrow that starts clearly from the gold core; a darker petal edge and a deeper gold at the bottom; move the bloom in from the lower left."
+  },
+  {
+   "id": "d3c1",
+   "name": "Compass Bloom",
+   "idea": "Four cream arrows pointing to the four ways off the board, crossed with four pink petals round a gold core, on meadow green.",
+   "png": "d3c1/icon-512.png",
+   "fg": "d3c1/fg.svg",
+   "mono": "d3c1/mono.svg",
+   "score": 90,
+   "top": true,
+   "verdict": "The strongest symmetric silhouette and an excellent themed icon, but it is a static symbol that can also read as a 'move' cursor or a D-pad.",
+   "refine": "Use the game's own round petals; shorten the arrow shafts so only the heads show; navy or soft-gold heads instead of cream; keep it inside the central 60 units."
+  },
+  {
+   "id": "d2c1",
+   "name": "Rim Bloom",
+   "idea": "One cream arrow climbs, turns a sharp corner and points out of its board on meadow green; a bloom opens on the board's rim.",
+   "png": "d2c1/icon-512.png",
+   "fg": "d2c1/fg.svg",
+   "mono": "d2c1/mono.svg",
+   "score": 88
+  },
+  {
+   "id": "d1c2",
+   "name": "First Bloom",
+   "idea": "The game's own round-petal bloom on saturated blue, with one bold gold arrow rising out of its heart and turning right.",
+   "png": "d1c2/icon-512.png",
+   "fg": "d1c2/fg.svg",
+   "mono": "d1c2/mono.svg",
+   "score": 80
+  },
+  {
+   "id": "d1c3",
+   "name": "Arrow in Bloom",
+   "idea": "A green arrow climbs a bent path like a stem, and its head becomes the base of a pink bloom, on sunset orange.",
+   "png": "d1c3/icon-512.png",
+   "fg": "d1c3/fg.svg",
+   "mono": "d1c3/mono.svg",
+   "score": 75
+  },
+  {
+   "id": "d1c1",
+   "name": "Arrow Blossom",
+   "idea": "A pale blossom whose petals each carry an arrow pointing outward from the gold core, as if every arrow just escaped and the flower opened.",
+   "png": "d1c1/icon-512.png",
+   "fg": "d1c1/fg.svg",
+   "mono": "d1c1/mono.svg",
+   "score": 74
+  },
+  {
+   "id": "d2c2",
+   "name": "Garden Pair",
+   "idea": "Two nested arrows (white and gold) turn together and leave on Dusk violet; two blooms open on the rim.",
+   "png": "d2c2/icon-512.png",
+   "fg": "d2c2/fg.svg",
+   "mono": "d2c2/mono.svg",
+   "score": 74
+  },
+  {
+   "id": "d3c3",
+   "name": "Arrow Blossom (glossy)",
+   "idea": "A five-point blossom whose fifth petal is a cream arrow shooting up, in a glossy, softly 3D finish on violet.",
+   "png": "d3c3/icon-512.png",
+   "fg": "d3c3/fg.svg",
+   "mono": "d3c3/mono.svg",
+   "score": 71
+  }
+ ]
+}

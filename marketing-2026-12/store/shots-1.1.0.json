@@ -1,0 +1,40 @@
+{
+  "note": "Arrow Bloom 1.1.0 Play screenshots. Put the raw captures named below into captures-1.1.0/ (see shotlist.md for the exact state of each), then: node render-shots.js shots-1.1.0.json",
+  "out": "store-1.1.0",
+  "shots": [
+    { "name": "phone/01-core", "device": "phone", "raw": "captures-1.1.0/phone/01-core.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Bloom.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "phone/02-clear", "device": "phone", "raw": "captures-1.1.0/phone/02-clear.png", "garden": "MEADOW",
+      "caption": "Clear it.\nWatch it *bloom.*", "subcaption": "Every arrow that leaves opens a flower" },
+    { "name": "phone/03-gardens", "device": "phone", "raw": "captures-1.1.0/phone/03-gardens.png", "garden": "ORCHARD",
+      "caption": "A journey\nof *gardens*", "subcaption": "Thousands of levels, then Infinite Bloom" },
+    { "name": "phone/04-daily", "device": "phone", "raw": "captures-1.1.0/phone/04-daily.png", "garden": "DAILY",
+      "caption": "One *Daily Bloom*\na day", "subcaption": "The same board for everyone" },
+    { "name": "phone/05-shapes", "device": "phone", "raw": "captures-1.1.0/phone/05-shapes.png", "garden": "SAKURA",
+      "caption": "Boards with *heart*", "subcaption": "Hearts, flowers and diamonds along the way" },
+    { "name": "phone/06-hint", "device": "phone", "raw": "captures-1.1.0/phone/06-hint.png", "garden": "AURORA",
+      "caption": "Stuck?\nA *hint* helps", "subcaption": "It lights an arrow that can leave now" },
+    { "name": "phone/07-calm", "device": "phone", "raw": "captures-1.1.0/phone/07-calm.png", "garden": "DUSK",
+      "caption": "No timer.\n*Three hearts.*", "subcaption": "A blocked arrow bumps back, nothing more" },
+    { "name": "phone/08-quests", "device": "phone", "raw": "captures-1.1.0/phone/08-quests.png", "garden": "AMBER",
+      "caption": "Fresh *quests*\nevery day", "subcaption": "Clear levels, bloom arrows, build chains" },
+
+    { "name": "tablet-7in/01-core", "device": "tablet7", "raw": "captures-1.1.0/tablet-7in/01-core.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Bloom.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "tablet-7in/02-clear", "device": "tablet7", "raw": "captures-1.1.0/tablet-7in/02-clear.png", "garden": "MEADOW",
+      "caption": "Clear it. Watch it *bloom.*", "subcaption": "Every arrow that leaves opens a flower" },
+    { "name": "tablet-7in/03-garden", "device": "tablet7", "raw": "captures-1.1.0/tablet-7in/03-garden.png", "garden": "ORCHARD",
+      "caption": "A journey of *gardens*", "subcaption": "Finish one and it bursts into full bloom" },
+    { "name": "tablet-7in/04-daily", "device": "tablet7", "raw": "captures-1.1.0/tablet-7in/04-daily.png", "garden": "DAILY",
+      "caption": "One *Daily Bloom* a day", "subcaption": "The same board for everyone" },
+
+    { "name": "tablet-10in/01-core", "device": "tablet10", "raw": "captures-1.1.0/tablet-10in/01-core.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Bloom.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "tablet-10in/02-clear", "device": "tablet10", "raw": "captures-1.1.0/tablet-10in/02-clear.png", "garden": "MEADOW",
+      "caption": "Clear it. Watch it *bloom.*", "subcaption": "Every arrow that leaves opens a flower" },
+    { "name": "tablet-10in/03-garden", "device": "tablet10", "raw": "captures-1.1.0/tablet-10in/03-garden.png", "garden": "ORCHARD",
+      "caption": "A journey of *gardens*", "subcaption": "Finish one and it bursts into full bloom" },
+    { "name": "tablet-10in/04-daily", "device": "tablet10", "raw": "captures-1.1.0/tablet-10in/04-daily.png", "garden": "DAILY",
+      "caption": "One *Daily Bloom* a day", "subcaption": "The same board for everyone" }
+  ]
+}

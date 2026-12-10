@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Arrow Bloom feature graphic, option 3: A journey of gardens</title>
+<script>
+  // Swap in the final icon here (path relative to this file), or pass ?icon=<path> in the URL.
+  const ICON = 'assets/icon-placeholder.png';
+</script>
+<script src="assets/bloom-kit.js"></script>
+<style>
+  @font-face{font-family:Nunito;src:url(assets/Nunito-var.woff2) format('woff2');font-weight:200 1000}
+  @font-face{font-family:Inter;src:url(assets/Inter-var.woff2) format('woff2');font-weight:100 900}
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden;background:#FAFCFF}
+  .bg{position:absolute;inset:0;background:
+      radial-gradient(520px 420px at 820px 330px,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+      linear-gradient(180deg,#DCE9FC 0%,#E2EEFD 36%,#FAFCFF 100%)}
+  .icon{position:absolute;left:62px;top:58px;width:92px;height:92px;border-radius:22px;overflow:hidden;
+      box-shadow:0 8px 20px rgba(29,42,77,.16),0 0 0 1px rgba(29,42,77,.06)}
+  .icon img{width:100%;height:100%;display:block}
+  .title{position:absolute;left:58px;top:164px;font-family:Nunito;font-weight:900;font-size:104px;line-height:.92;
+      letter-spacing:-1.5px;color:#1D2A4D}
+  .title .b{color:#2563EB}
+  .tag{position:absolute;left:64px;top:388px;font-family:Inter;font-weight:700;font-size:29px;color:#2563EB;letter-spacing:.2px}
+  svg{position:absolute;left:0;top:0}
+</style></head>
+<body>
+<div class="bg"></div>
+<svg id="art" width="1024" height="500" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="icon"><img id="icon" alt=""></div>
+<div class="title">Arrow<br><span class="b">Bloom</span></div>
+<div class="tag">A journey of gardens</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('icon').src = q.get('icon') || ICON;
+  const { GARDENS, bloomDefs, bloom, petal, arrow, cell, dots, cellsOf, f } = BK;
+  // Five garden boards fanned like cards; each tinted with its garden palette, the front one mid-bloom.
+  const CW = 176, CH = 250, PX = 808, PY = 760;          // card size, fan pivot (far below the frame)
+  const CARDS = [
+    { g: 'MEADOW', ang: -15 }, { g: 'ORCHARD', ang: -7.5 }, { g: 'LAGOON', ang: 0 },
+    { g: 'DUSK', ang: 7.5 }, { g: 'SAKURA', ang: 15 },
+  ];
+  // Mini boards (4 x 4 cells): ink arrows and the garden-accent arrow leaving upwards.
+  // Back cards keep their garden-accent arrow on the side that shows; the front card is mid-bloom.
+  const BOARDS = [
+    { ink: [[[3, 3], [1, 3]], [[2, 0], [2, 2]]], hero: [[1, 2], [0, 2], [0, 0]], blooms: [[0, 3], [1, 0]] },
+    { ink: [[[3, 3], [1, 3]], [[3, 0], [3, 2]]], hero: [[2, 2], [0, 2], [0, 0]], blooms: [[1, 0], [0, 3]] },
+    { ink: [[[0, 3], [0, 1]], [[3, 3], [3, 1], [2, 1]], [[1, 3], [2, 3]]], hero: [[2, 2], [1, 2], [1, 0]], blooms: [[3, 0], [0, 0]] },
+    { ink: [[[0, 0], [0, 2]], [[0, 3], [2, 3]]], hero: [[1, 2], [3, 2], [3, 0]], blooms: [[2, 0], [3, 3]] },
+    { ink: [[[0, 0], [0, 3]], [[1, 3], [2, 3]]], hero: [[1, 1], [3, 1], [3, 0]], blooms: [[3, 3], [2, 0]] },
+  ];
+  let s = `<defs>${bloomDefs('b')}<filter id="card" x="-30%" y="-30%" width="160%" height="160%">` +
+    `<feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1D2A4D" flood-opacity=".16"/></filter>`;
+  CARDS.forEach(({ g }) => {
+    const G = GARDENS[g];
+    s += `<linearGradient id="g${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G.top}"/>` +
+      `<stop offset="1" stop-color="${G.bottom}"/></linearGradient>`;
+  });
+  s += '</defs>';
+  const order = [0, 4, 1, 3, 2];                          // the middle card sits on top
+  order.forEach((i) => {
+    const { g, ang } = CARDS[i], G = GARDENS[g], B = BOARDS[i];
+    const x = PX - CW / 2, y = 132;
+    s += `<g transform="rotate(${ang} ${PX} ${PY})">`;
+    s += `<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="26" fill="url(#g${g})" stroke="#FFFFFF" stroke-width="5" filter="url(#card)"/>`;
+    // garden name (front card only: on the fanned cards it would be cut)
+    if (i === 2) s += `<text x="${i < 2 ? x + 18 : i > 2 ? x + CW - 18 : PX}" y="${y + CH - 22}" text-anchor="${i < 2 ? 'start' : i > 2 ? 'end' : 'middle'}" font-family="Inter" font-weight="800" font-size="15" ` +
+      `letter-spacing="1.6" fill="${G.accent}">${G.name.toUpperCase()}</text>`;
+    const K = 36, OX = PX - 2 * K, OY = y + 56, P = cell(OX, OY, K);
+    const used = new Set();
+    B.ink.forEach((a) => cellsOf(a).forEach((c) => used.add(c)));
+    cellsOf(B.hero).forEach((c) => used.add(c));
+    B.blooms.forEach(([c, r]) => used.add(c + ',' + r));
+    s += dots(OX, OY, K, 4, 4, used, '#C5CBD8', 2.6);
+    B.ink.forEach((a) => { s += arrow(a.map(P), K, '#1D2A4D'); });
+    B.blooms.forEach(([c, r], j) => { const [bx, by] = P([c, r]); s += bloom(bx, by, K * 0.32, j * 31 + i * 9, 'b'); });
+    const hp = B.hero.map(P); hp[hp.length - 1] = [hp[hp.length - 1][0], OY - K * 0.35];
+    s += arrow(hp, K, G.accent, { glow: G.accent });
+    if (i === 2) {                                          // the front card: a bloom opening at the rim
+      const bx = hp[hp.length - 1][0], by = OY - K * 1.25;
+      s += bloom(bx, by, 27, 14, 'b');
+    }
+    s += '</g>';
+  });
+  // A few petals drifting off the front card.
+  [[744, 84, 7, -30, '#FF8FB1'], [832, 70, 6, 40, '#FFC94D'], [858, 104, 5, 70, '#FF8FB1'], [724, 116, 5, -10, '#8CC7A1']]
+    .forEach(([x, y, h, rot, col]) => { s += petal(x, y, h, rot, col, .9); });
+  document.getElementById('art').innerHTML = s;
+</script>
+</body></html>

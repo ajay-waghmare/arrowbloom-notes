@@ -1,0 +1,156 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Arrow Bloom store screenshot</title>
+<!--
+  One template for every Play screenshot (phone 1080x1920, tablets 1920x1080). render-shots.js opens it as
+  shot-template.html#<url-encoded JSON> with:
+    { raw: "file:///.../capture.png", rawW, rawH, caption, subcaption, garden, canvas: "portrait"|"landscape",
+      flowers: "left"|"right"|"none", index, showTo }
+  caption: 5 words or fewer; wrap a word in *stars* to colour it with the garden accent; a newline forces a line break.
+  Open it by hand with no hash to see a demo shot.
+-->
+<script src="assets/bloom-kit.js"></script>
+<style>
+  @font-face{font-family:Nunito;src:url(assets/Nunito-var.woff2) format('woff2');font-weight:200 1000}
+  @font-face{font-family:Inter;src:url(assets/Inter-var.woff2) format('woff2');font-weight:100 900}
+  html,body{margin:0;overflow:hidden;background:#fff}
+  #stage{position:relative;overflow:hidden}
+  .bg,.grid,.glow{position:absolute;inset:0}
+  .cap{position:absolute;text-align:center;color:#1D2A4D}
+  .t{font-family:Nunito;font-weight:900;line-height:1.0;letter-spacing:-.012em;text-wrap:balance}
+  .s{font-family:Inter;font-weight:650;line-height:1.25;text-wrap:balance}
+  .dev{position:absolute;background:#1D2A4D;box-shadow:0 40px 90px rgba(29,42,77,.26),0 12px 28px rgba(29,42,77,.14)}
+  .dev .scr{position:absolute;overflow:hidden;background:#fff}
+  .dev img{display:block;width:100%;height:auto}
+  svg.fl{position:absolute;left:0;top:0;pointer-events:none}
+</style></head>
+<body>
+<div id="stage">
+  <div class="bg" id="bg"></div>
+  <svg class="grid" id="grid"></svg>
+  <div class="glow" id="glow"></div>
+  <svg class="fl" id="behind"></svg>
+  <div class="dev" id="dev"><div class="scr" id="scr"><img id="img" alt=""></div></div>
+  <svg class="fl" id="front"></svg>
+  <div class="cap" id="cap"><div class="t" id="t"></div><div class="s" id="s"></div></div>
+</div>
+<script>
+(async function () {
+  const DEMO = { raw: '', rawW: 1080, rawH: 2400, caption: 'Tap. Slide. *Bloom.*', subcaption: 'Each arrow leaves along its own line',
+    garden: 'MEADOW', canvas: 'portrait', flowers: 'left', index: 0 };
+  let S = DEMO;
+  if (location.hash.length > 1) S = Object.assign({}, DEMO, JSON.parse(decodeURIComponent(location.hash.slice(1))));
+  const G = BK.GARDENS[S.garden] || BK.GARDENS.MEADOW;
+  const W = S.canvas === 'landscape' ? 1920 : 1080, H = S.canvas === 'landscape' ? 1080 : 1920;
+  const stage = document.getElementById('stage');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
+
+  // Colour helpers: mix two hex colours (t = share of a).
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v * t + hex(b)[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+  const deep = mix(G.accent, G.top, 0.24), mid = mix(G.accent, G.top, 0.08);
+
+  // Background: a garden-coloured wash (deeper at the top), a white glow behind the device, a faint dot grid.
+  document.getElementById('bg').style.background =
+    `linear-gradient(180deg, ${deep} 0%, ${mid} 34%, ${G.top} 62%, ${G.bottom} 100%)`;
+  const portrait = S.canvas !== 'landscape';
+  const rawPortrait = S.rawH >= S.rawW;
+
+  // Caption text: *word* gets the garden accent.
+  const esc = (x) => String(x || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  document.getElementById('t').innerHTML = esc(S.caption).replace(/\*([^*]+)\*/g, `<span style="color:${G.accent}">$1</span>`)
+    .replace(/\n/g, '<br>');
+  const sEl = document.getElementById('s');
+  sEl.textContent = S.subcaption || '';
+  sEl.style.color = mix(G.accent, '#1D2A4D', 0.82);
+  const cap = document.getElementById('cap'), tEl = document.getElementById('t');
+
+  // Layouts.
+  //  P: portrait canvas, portrait capture  -> caption on top, device below, running off the bottom edge.
+  //  L: landscape canvas, landscape capture -> caption on top (one line), device below, off the bottom edge.
+  //  LP: landscape canvas, portrait capture -> caption left, device right, off the bottom edge.
+  let mode = portrait ? 'P' : (rawPortrait ? 'LP' : 'L');
+  let dev = {};
+  if (mode === 'P') {
+    Object.assign(cap.style, { left: '64px', right: '64px', top: '96px' });
+    tEl.style.fontSize = '116px'; sEl.style.fontSize = '42px'; sEl.style.marginTop = '22px';
+  } else if (mode === 'L') {
+    Object.assign(cap.style, { left: '120px', right: '120px', top: '58px' });
+    tEl.style.fontSize = '96px'; sEl.style.fontSize = '36px'; sEl.style.marginTop = '14px';
+  } else {
+    Object.assign(cap.style, { left: '120px', width: '820px', top: '0px', textAlign: 'left' });
+    tEl.style.fontSize = '112px'; sEl.style.fontSize = '42px'; sEl.style.marginTop = '28px';
+  }
+  await document.fonts.ready;
+  const capBottom = cap.offsetTop + cap.offsetHeight;
+  // The device runs off the bottom edge but always shows the top showTo share of the capture
+  // (default 0.95: everything but the gesture bar), so the game's bottom buttons stay in view.
+  const showTo = S.showTo || 0.95, bz = 14;
+  const fitW = (top, maxW) => Math.min(maxW, Math.floor((H - top - bz) / (showTo * S.rawH / S.rawW)) + 2 * bz);
+  if (mode === 'P') {
+    const y = Math.max(capBottom + 50, 460), w = fitW(y, 800);   // same device size for 1- and 2-line captions
+    dev = { w, x: (W - w) / 2, y, bz, r: 74 };
+    cap.style.top = Math.max(84, Math.round((y - cap.offsetHeight) / 2 - 8)) + 'px';   // centre the caption in its band
+  } else if (mode === 'L') {
+    const y = capBottom + 40, w = fitW(y, 1560);
+    dev = { w, x: (W - w) / 2, y, bz, r: 54 };
+  } else {
+    const y = 96, w = fitW(y, 760);
+    dev = { w, x: W - w - 170, y, bz, r: 60 };
+    cap.style.top = Math.round((H - cap.offsetHeight) / 2 - 20) + 'px';
+  }
+  const scrW = dev.w - 2 * dev.bz, scrH = Math.round(scrW * S.rawH / S.rawW);
+  dev.h = scrH + 2 * dev.bz;
+  const d = document.getElementById('dev'), scr = document.getElementById('scr');
+  Object.assign(d.style, { left: dev.x + 'px', top: dev.y + 'px', width: dev.w + 'px', height: dev.h + 'px', borderRadius: dev.r + 'px' });
+  Object.assign(scr.style, { left: dev.bz + 'px', top: dev.bz + 'px', width: scrW + 'px', height: scrH + 'px', borderRadius: (dev.r - dev.bz) + 'px' });
+
+  // Soft white glow behind the device.
+  const cx = dev.x + dev.w / 2, cy = Math.min(dev.y + dev.h / 2, H - 200);
+  document.getElementById('glow').style.background =
+    `radial-gradient(${Math.round(dev.w * 0.9)}px ${Math.round(H * 0.42)}px at ${cx}px ${cy}px, rgba(255,255,255,.85), rgba(255,255,255,0) 70%)`;
+
+  // Faint dot grid (the board's own motif) across the caption band, fading out downwards.
+  const grid = document.getElementById('grid');
+  grid.setAttribute('width', W); grid.setAttribute('height', H);
+  const step = portrait ? 54 : 60, gEnd = mode === 'LP' ? H : dev.y + 120;
+  let gs = `<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/>` +
+    `<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="gm"><rect width="${W}" height="${gEnd}" fill="url(#gf)"/></mask></defs><g mask="url(#gm)">`;
+  for (let y = step / 2; y < gEnd; y += step) for (let x = step / 2; x < W; x += step) gs += `<circle cx="${x}" cy="${y}" r="3.2" fill="${G.accent}" opacity=".13"/>`;
+  grid.innerHTML = gs + '</g>';
+
+  // At most two flower accents, never over the capture: one large bloom tucked behind the device edge,
+  // one small bloom in the open margin by the caption. Side alternates with the shot index unless set.
+  const side = S.flowers === 'none' ? null : (S.flowers === 'left' || S.flowers === 'right') ? S.flowers : (S.index % 2 ? 'right' : 'left');
+  const behind = document.getElementById('behind'), front = document.getElementById('front');
+  [behind, front].forEach((el) => { el.setAttribute('width', W); el.setAttribute('height', H); });
+  if (side) {
+    const L = side === 'left';
+    let b = `<defs>${BK.bloomDefs('k')}</defs>`, fr = `<defs>${BK.bloomDefs('m')}</defs>`;
+    if (mode === 'P') {
+      const R = 112, bx = L ? dev.x + 10 : dev.x + dev.w - 10, by = dev.y + 360;
+      b += BK.bloom(bx, by, R, 14 + S.index * 11, 'k');
+      const sx = L ? W - 74 : 74, sy = 66;                          // top corner, clear of the caption
+      fr += BK.bloom(sx, sy, 34, 30 + S.index * 7, 'm');
+    } else if (mode === 'L') {
+      const R = 104, bx = L ? dev.x + 8 : dev.x + dev.w - 8, by = dev.y + 210;
+      b += BK.bloom(bx, by, R, 14 + S.index * 11, 'k');
+      const sx = L ? W - 110 : 110, sy = 118;
+      fr += BK.bloom(sx, sy, 36, 30 + S.index * 7, 'm');
+    } else {
+      const R = 118, bx = dev.x + 6, by = dev.y + 430;
+      b += BK.bloom(bx, by, R, 14 + S.index * 11, 'k');
+      fr += BK.bloom(130, H - 120, 40, 30 + S.index * 7, 'm');
+    }
+    behind.innerHTML = b; front.innerHTML = fr;
+  }
+  // The capture goes in last, so the decorations are already drawn while the large image decodes.
+  const img = document.getElementById('img');
+  if (S.raw) {
+    await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = S.raw; });
+    await img.decode().catch(() => {});
+  } else { scr.style.background = G.bottom; }
+  document.title = 'ready';
+})();
+</script>
+</body></html>

@@ -1,0 +1,36 @@
+{
+  "note": "PREVIEW ONLY, not for upload: 1.0.1 captures framed with the 1.1.0 screenshot system. Captions are true for these 1.0.1 screens.",
+  "out": "preview-1.0.1",
+  "shots": [
+    { "name": "phone/01-board", "device": "phone", "raw": "raw-1.0.1/phone/01-board.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Clear.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "phone/02-shapes", "device": "phone", "raw": "raw-1.0.1/phone/03-shapes.png", "garden": "MEADOW",
+      "caption": "Boards with *heart*", "subcaption": "Hearts, flowers and diamonds along the way" },
+    { "name": "phone/03-daily", "device": "phone", "raw": "raw-1.0.1/phone/05-daily.png", "garden": "DAILY",
+      "caption": "One *Daily Bloom*\na day", "subcaption": "The same board for everyone" },
+    { "name": "phone/04-hint", "device": "phone", "raw": "raw-1.0.1/phone/02-hint.png", "garden": "AURORA",
+      "caption": "Stuck?\nA *hint* helps", "subcaption": "It lights an arrow that can leave now" },
+    { "name": "phone/05-hearts", "device": "phone", "raw": "raw-1.0.1/phone/04-hearts.png", "garden": "SAKURA",
+      "caption": "No timer.\n*Three hearts.*", "subcaption": "A blocked arrow bumps back" },
+    { "name": "phone/06-home", "device": "phone", "raw": "raw-1.0.1/phone/06-home.png", "garden": "DUSK",
+      "caption": "A calm *garden* journey", "subcaption": "Thousands of levels, then Infinite Bloom" },
+
+    { "name": "tablet-7in/01-board", "device": "tablet7", "raw": "raw-1.0.1/7in/01-board.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Clear.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "tablet-7in/02-shapes", "device": "tablet7", "raw": "raw-1.0.1/7in/02-shapes.png", "garden": "MEADOW",
+      "caption": "Boards with *heart*", "subcaption": "Hearts, flowers and diamonds along the way" },
+    { "name": "tablet-7in/03-daily", "device": "tablet7", "raw": "raw-1.0.1/7in/03-daily.png", "garden": "DAILY",
+      "caption": "A *Daily Bloom*\ncalendar", "subcaption": "One board a day, the same for everyone" },
+    { "name": "tablet-7in/04-home", "device": "tablet7", "raw": "raw-1.0.1/7in/04-home.png", "garden": "DUSK",
+      "caption": "A calm *garden* journey", "subcaption": "Thousands of levels, then Infinite Bloom" },
+
+    { "name": "tablet-10in/01-board", "device": "tablet10", "raw": "raw-1.0.1/10in/01-board.png", "garden": "LAGOON",
+      "caption": "Tap. Slide. *Clear.*", "subcaption": "Each arrow leaves along its own line" },
+    { "name": "tablet-10in/02-shapes", "device": "tablet10", "raw": "raw-1.0.1/10in/02-shapes.png", "garden": "MEADOW",
+      "caption": "Boards with *heart*", "subcaption": "Hearts, flowers and diamonds along the way" },
+    { "name": "tablet-10in/03-daily", "device": "tablet10", "raw": "raw-1.0.1/10in/03-daily.png", "garden": "DAILY",
+      "caption": "A *Daily Bloom*\ncalendar", "subcaption": "One board a day, the same for everyone" },
+    { "name": "tablet-10in/04-home", "device": "tablet10", "raw": "raw-1.0.1/10in/04-home.png", "garden": "DUSK",
+      "caption": "A calm *garden* journey", "subcaption": "Thousands of levels, then Infinite Bloom" }
+  ]
+}

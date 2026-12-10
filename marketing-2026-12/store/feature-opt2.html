@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Arrow Bloom feature graphic, option 2: A board in full bloom</title>
+<script>
+  // Swap in the final icon here (path relative to this file), or pass ?icon=<path> in the URL.
+  const ICON = 'assets/icon-placeholder.png';
+</script>
+<script src="assets/bloom-kit.js"></script>
+<style>
+  @font-face{font-family:Nunito;src:url(assets/Nunito-var.woff2) format('woff2');font-weight:200 1000}
+  @font-face{font-family:Inter;src:url(assets/Inter-var.woff2) format('woff2');font-weight:100 900}
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden;background:#FFFBFD}
+  .bg{position:absolute;inset:0;background:
+      radial-gradient(460px 360px at 830px 290px,rgba(255,255,255,1),rgba(255,255,255,0) 72%),
+      linear-gradient(180deg,#F9DCE8 0%,#FCE6EF 40%,#FFFBFD 100%)}
+  .icon{position:absolute;left:62px;top:58px;width:92px;height:92px;border-radius:22px;overflow:hidden;
+      box-shadow:0 8px 20px rgba(29,42,77,.16),0 0 0 1px rgba(29,42,77,.06)}
+  .icon img{width:100%;height:100%;display:block}
+  .title{position:absolute;left:58px;top:164px;font-family:Nunito;font-weight:900;font-size:104px;line-height:.92;
+      letter-spacing:-1.5px;color:#1D2A4D}
+  .title .b{color:#C23468}
+  .tag{position:absolute;left:64px;top:388px;font-family:Inter;font-weight:700;font-size:29px;color:#C23468;letter-spacing:.2px}
+  .pr{position:absolute;left:706px;top:410px}
+  svg{position:absolute;left:0;top:0}
+</style></head>
+<body>
+<div class="bg"></div>
+<svg id="art" width="1024" height="500" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="icon"><img id="icon" alt=""></div>
+<div class="title">Arrow<br><span class="b">Bloom</span></div>
+<div class="tag">Clear it. Watch it bloom.</div>
+<div class="pr" id="pr"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('icon').src = q.get('icon') || ICON;
+  const { bloomDefs, bloom, petal, arrow, flight, cell, f, praise, PRAISE_CSS } = BK;
+  document.head.insertAdjacentHTML('beforeend', `<style>${PRAISE_CSS}</style>`);
+  document.getElementById('pr').innerHTML = praise('Awesome!', 56);
+  // A heart-shaped board (the game has heart, flower and diamond boards), nearly cleared: a bloom on every
+  // cell where an arrow left, dots on the rest, and the last arrow sliding out to the right.
+  const K = 46, OX = 652, OY = 112;
+  const P = cell(OX, OY, K);
+  const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  const BL = new Set(['1,0', '4,0', '0,1', '2,1', '6,1', '4,2', '6,2', '5,2', '4,3', '2,4', '3,5', '5,0', '1,2', '0,2']);
+  const hero = [P([1, 3]), P([3, 3]), [P([3, 0])[0], OY + K * 0.1]];
+  const heroCells = new Set(['1,3', '2,3', '3,3', '3,2', '3,1']);
+  let s = `<defs>${bloomDefs('b')}<radialGradient id="halo"><stop offset="0" stop-color="#FFFFFF"/>` +
+    `<stop offset=".6" stop-color="#FFE3EC" stop-opacity=".85"/><stop offset="1" stop-color="#FFE3EC" stop-opacity="0"/></radialGradient></defs>`;
+  // One soft heart-shaped ground behind the board.
+  const W = 7 * K + 64, H = 6 * K + 74, x0 = OX - 32, y0 = OY - 30;
+  const hp = (u, v) => f(x0 + u * W) + ' ' + f(y0 + v * H);
+  s += `<path d="M${hp(.5, 1)} C${hp(.12, .66)} ${hp(-.03, .36)} ${hp(.05, .16)} C${hp(.15, -.04)} ${hp(.42, -.04)} ${hp(.5, .17)} ` +
+    `C${hp(.58, -.04)} ${hp(.85, -.04)} ${hp(.95, .16)} C${hp(1.03, .36)} ${hp(.88, .66)} ${hp(.5, 1)}Z" fill="#FFFFFF" ` +
+    `opacity=".82" style="filter:drop-shadow(0 12px 18px rgba(194,52,104,.16))"/>`;
+  HEART.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch !== 'X') return;
+    const key = c + ',' + r, [x, y] = P([c, r]);
+    if (BL.has(key)) s += bloom(x, y, K * 0.33, (c * 29 + r * 47) % 72, 'b');
+    else if (!heroCells.has(key)) s += `<circle cx="${x}" cy="${y}" r="3.6" fill="#E2B8C8"/>`;
+  }));
+  // The last arrow, highlighted, its head already past the right edge, with a bloom opening where it leaves.
+  s += arrow(hero, K, '#C23468', { glow: '#C23468' });
+  const BX = hero[2][0], BY = OY - 52;
+  
+  s += `<circle cx="${BX}" cy="${BY}" r="56" fill="url(#halo)"/>`;
+  s += bloom(BX, BY, 34, 20, 'b');
+  [[-8, -46, 7, -20, '#FFC94D'], [30, -36, 6, 40, '#FF8FB1'], [36, 34, 6, 80, '#8CC7A1'], [-4, 46, 5, 10, '#FF8FB1']]
+    .forEach(([dx, dy, h, rot, col]) => { s += petal(BX + dx, BY + dy, h, rot, col, .9); });
+  document.getElementById('art').innerHTML = s;
+</script>
+</body></html>
