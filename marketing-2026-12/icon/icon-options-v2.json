@@ -1,0 +1,157 @@
+{
+  "fontsDir": "../../ui-ux-2026-12/assets/fonts",
+  "html": "icon-options-v2.html",
+  "pdf": "ArrowBloom-Icon-Options-v2-gameplay-2026-12-10.pdf",
+  "intro": "Round 2: nine gameplay icons (a maze of arrows, one escaping, a tapping finger) from three new designers, judged together with the round-1 finalists on the same rubric (out of 110; reads at 48 px, stands out in a list and 'arrow puzzle + bloom at a glance' count double). Sunset Step is still number 1 (95). The best gameplay icon is Meadow Tap (78). Every gameplay icon turns partly into texture at 48 px, so the judge puts the maze-and-tap story in the feature graphic and screenshot 1, and keeps a refined Meadow Tap for a store listing test once installs grow.",
+  "sheet": "round2-judge-sheet.png",
+  "sheetWidth": 1480,
+  "sheetCrops": [
+    {
+      "y0": 0,
+      "y1": 2510
+    },
+    {
+      "y0": 2510,
+      "y1": 3920
+    }
+  ],
+  "current": {
+    "id": "today",
+    "name": "Current icon",
+    "png": "current-icon.png",
+    "score": null
+  },
+  "concepts": [
+    {
+      "id": "d2c3",
+      "name": "Sunset Step",
+      "idea": "Round-1 finalist: one bold navy arrow steps through two corners on sunset orange and meets a big pink bloom at the top right.",
+      "png": "d2c3/icon-512.png",
+      "fg": "d2c3/fg.svg",
+      "mono": "d2c3/mono.svg",
+      "score": 95,
+      "verdict": "Boldest at 48 and 32 px and the warmest tile in the list; the round-1 refinements are still not applied.",
+      "top": true,
+      "recommended": true,
+      "refine": "Background on the praise colours (#FFC98A to #F25A2C to #C8461A); bloom about 15% larger with a #B52B65 edge; arrow stroke about 10 of 108 units with a bigger head and the bottom foot a third shorter (so it reads as an arrow turning, not stairs); remove the two loose dots; centre the group inside a 60-unit circle. Put the maze-and-tap story in the feature graphic and screenshot 1."
+    },
+    {
+      "id": "d3c2",
+      "name": "Bloom Trail",
+      "idea": "Round-1 finalist: an arrow leaves the gold heart of a pink bloom on sunny gold.",
+      "png": "d3c2/icon-512.png",
+      "fg": "d3c2/fg.svg",
+      "mono": "d3c2/mono.svg",
+      "score": 89,
+      "verdict": "Friendly and on-brand, but the drifting petals look like specks at 48 px and the arrow reads as a share icon."
+    },
+    {
+      "id": "d3c1",
+      "name": "Compass Bloom",
+      "idea": "Round-1 finalist: four arrowheads form a flower on meadow green.",
+      "png": "d3c1/icon-512.png",
+      "fg": "d3c1/fg.svg",
+      "mono": "d3c1/mono.svg",
+      "score": 85,
+      "verdict": "Strongest silhouette and themed icon, but it is a symbol: the arrows cross at the centre and show no real move."
+    },
+    {
+      "id": "e3c1",
+      "name": "Meadow Tap",
+      "idea": "Flat and bold: a glove taps an L-arrow that turns and leaves through the rim into a big pink bloom; two navy arrows complete the maze on saturated meadow green.",
+      "png": "e3c1/icon-512.png",
+      "fg": "e3c1/fg.svg",
+      "mono": "e3c1/mono.svg",
+      "score": 78,
+      "verdict": "Best gameplay read: few big shapes on a saturated green; the glove is too big and the maze is thin.",
+      "top": true,
+      "badge": "Best gameplay",
+      "refine": "Hero arrow in praise gold (#FFC94D to #FFB400) with a navy edge; show the full L with the fingertip on the lower shaft; at most three navy arrows, one visibly blocked by the hero; glove about 25% smaller, coming in from the bottom-right, no sleeve; bloom about 20% larger with a faint rim outline; no hand in the themed (mono) icon; hero arrow, fingertip and bloom inside the central 60 units."
+    },
+    {
+      "id": "e3c3",
+      "name": "Moonlight Bloom",
+      "idea": "Night version of Meadow Tap: silver maze arrows on deep moonlight navy; the escaping arrow glows gold and the bloom glows warm.",
+      "png": "e3c3/icon-512.png",
+      "fg": "e3c3/fg.svg",
+      "mono": "e3c3/mono.svg",
+      "score": 78,
+      "verdict": "The only dark tile in the list, calm and premium; the silver arrows fade on a dark wallpaper and the glow breaks the flat house style.",
+      "top": true,
+      "refine": "Brighter maze arrows (cream, not silver) so they survive dark wallpapers; a softer glow; the same layout fixes as Meadow Tap."
+    },
+    {
+      "id": "e2c2",
+      "name": "Meadow Lift",
+      "idea": "A cream puzzle card low on meadow green; the arrow rises out of the top edge into a bloom that crowns the icon.",
+      "png": "e2c2/icon-512.png",
+      "fg": "e2c2/fg.svg",
+      "mono": "e2c2/mono.svg",
+      "score": 74,
+      "verdict": "Clear card shape with the bloom on top, but the inside is texture at 48 px and the escaping arrow is the same navy as the rest.",
+      "top": true,
+      "refine": "Make the escaping arrow gold or pink so it stands apart from the navy maze; fewer, thicker arrows on the card. Its SVGs use ellipses and transforms: flatten them (or let Android Studio's importer convert them) before building."
+    },
+    {
+      "id": "e1c3",
+      "name": "Praise Turn",
+      "idea": "A praise-orange arrow turns left toward a bloom on a sky-blue board; each navy arrow is visibly blocked by the next.",
+      "png": "e1c3/icon-512.png",
+      "fg": "e1c3/fg.svg",
+      "mono": "e1c3/mono.svg",
+      "score": 72,
+      "verdict": "Best game logic (blocked navy arrows, the orange arrow turning to the bloom), but too many arrows: noise at 48 px."
+    },
+    {
+      "id": "e2c1",
+      "name": "Sunset Board",
+      "idea": "A puzzle card tilted on sunset orange; a blue L-arrow is half out of the right edge, heading into a big pink bloom; the hand taps from below.",
+      "png": "e2c1/icon-512.png",
+      "fg": "e2c1/fg.svg",
+      "mono": "e2c1/mono.svg",
+      "score": 71,
+      "verdict": "Pops in the list, but it is the reference layout moved onto orange; the card is texture at 48 px."
+    },
+    {
+      "id": "e2c3",
+      "name": "Aurora Tap",
+      "idea": "A puzzle card tilted on aurora teal at the moment of the tap; the blue arrow just pokes out of the left edge as the bloom opens.",
+      "png": "e2c3/icon-512.png",
+      "fg": "e2c3/fg.svg",
+      "mono": "e2c3/mono.svg",
+      "score": 70,
+      "verdict": "Tidy at 160 px, texture at 48 px, low originality."
+    },
+    {
+      "id": "e1c2",
+      "name": "Sakura Rise",
+      "idea": "A sakura-pink arrow climbs out of the maze straight into a pink bloom on a mint board.",
+      "png": "e1c2/icon-512.png",
+      "fg": "e1c2/fg.svg",
+      "mono": "e1c2/mono.svg",
+      "score": 70,
+      "verdict": "Pretty, but the near-white mint ground is lost in the list and the themed icon is a blob."
+    },
+    {
+      "id": "e3c2",
+      "name": "Jelly Bloom",
+      "idea": "Glossy, softly 3D: a raised lavender board on dusk purple, an orange arrow escaping up through the top rim into a glossy bloom.",
+      "png": "e3c2/icon-512.png",
+      "fg": "e3c2/fg.svg",
+      "mono": "e3c2/mono.svg",
+      "score": 69,
+      "verdict": "The gloss breaks the flat house style, the purple sits beside the genre's purple, and the themed icon reads as a stick figure."
+    },
+    {
+      "id": "e1c1",
+      "name": "Lagoon Tap",
+      "idea": "A lagoon-blue arrow turns the corner toward a bloom while the finger taps it; navy maze on a butter-to-meadow board.",
+      "png": "e1c1/icon-512.png",
+      "fg": "e1c1/fg.svg",
+      "mono": "e1c1/mono.svg",
+      "score": 69,
+      "verdict": "Closest to the reference look (blue arrow, white hand, ripples) on a near-white ground; it blurs at 48 px."
+    }
+  ],
+  "gridCols": 7
+}
