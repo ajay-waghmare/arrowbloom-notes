@@ -93,3 +93,10 @@ gardens after L2,000, levels 1–2,000 pinned by a SHA-256 test, milestones 10k/
 flowers = option 1, readable cards, centred Day-0, chest rows). Next: Gemini cherry-picks those three onto `feat/v1.1`
 (AB-TASK-11; AB-BUG-08 Shop crash is still there), makes the real Kokoro voice (AB-BUG-09; clips are 200 ms chimes),
 Ajay picks a flower option (`ui-ux-2026-12/flower-options/`). `1.1.0` needs versionCode 8+.
+
+**10 Dec 2026 ~08:10 IST — `1.0.4 (8)` LIVE on internal + alpha.** Ajay picked rim garden (option 3) + voice A and asked
+for an FTU guide. `50667c0`: rim flowers (BoardGeometry.RIM_CELLS 0.5, rimPoint, rimFlowers; drawRimBlooms) + FTU guide
+(CoachRules targets ARROW/HEARTS/HINT, Level 1 hand for 3 moves, Level 2 hearts tip, Level 3 bulb tip; prefs
+ftu_hearts_taught/ftu_hint_taught). Branch `internal/v1.0.4-vc8` (= `internal/v1.0.3-vc7`) `4564795`. Voice A still to
+generate (AB-BUG-09; Kokoro generator script written, npm install refused on Claude's laptop). Gemini: AB-TASK-11 adds
+`50667c0`; `1.1.0` needs versionCode 9+.
