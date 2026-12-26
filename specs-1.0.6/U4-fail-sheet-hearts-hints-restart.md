@@ -333,5 +333,7 @@ Save under `evidence/1.0.6/U4/`. In a debug build, a long press on the hearts ma
 
 **Decisions for Ajay** (the bold default is built unless he says otherwise)
 
+Approved by Ajay on 26 Dec 2026 ("Go with all the defaults"): every default below is the decision.
+
 1. Revive when nothing was cleared: **hidden, because Retry gives three hearts free.** In 1.1.0 this also removes the ad offer at 0 cleared. Other choice: show it.
 2. Words under the dock icons (the approved design has none): **only with Larger text or font 1.3 and up.** Other choices: always, or never.

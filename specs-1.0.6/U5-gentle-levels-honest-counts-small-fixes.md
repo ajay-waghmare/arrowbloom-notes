@@ -341,6 +341,8 @@ No email address appears in any evidence file or in the self-check. If the A13 s
 
 **Decisions for Ajay** (the default in bold is built unless he says otherwise)
 
+Approved by Ajay on 26 Dec 2026 ("Go with all the defaults"): every default below is the decision. The feedback address itself still comes from Ajay to Gemini; it is never written in these notes.
+
 | # | Question | Default |
 |---|---|---|
 | 1 | Praise cap. The approved sound spec says 3 lines a board; 5 lets every tier be heard. | **Raise to 5.** If he says no, leave the constant and its test as they are. |

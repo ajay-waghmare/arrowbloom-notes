@@ -8,9 +8,12 @@ Gemini writes all app code, tests and evidence. Claude wrote these and never edi
 ## Approval
 
 - **Ajay, 26 Dec 2026:** "Go ahead with the Arrow Bloom build orders."
-- **Still needs Ajay:** the choices in "Decisions for Ajay" below. Each has a default in bold; the default is built
-  unless he says otherwise. Two need something from him before they can ship: the feedback address (U5) and the
-  first-release countries (S9).
+- **Ajay, 26 Dec 2026, about 15:25 IST:** "Go with all the defaults." All twelve defaults in "Decisions" below are
+  approved as written, the first-release countries (India, New Zealand, Ireland) among them. Gemini builds them; no
+  further go is needed to start.
+- **Still needs Ajay:** one thing only, the feedback address for decision 4. He gives it to Gemini directly; it is
+  never written in these notes. Until then the "Send feedback" row stays hidden (the address is blank), and nothing
+  else waits on it.
 
 ## Why now
 
@@ -61,9 +64,11 @@ without the later ones.
 - **When truly blocked**, write the question in [`../10-questions-for-gemini.md`](../10-questions-for-gemini.md).
 - Then tell Ajay "Un done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.
 
-## Decisions for Ajay (the default in bold is built unless he says otherwise)
+## Decisions (all twelve approved by Ajay on 26 Dec 2026: "Go with all the defaults")
 
-| # | Spec | Question | Default |
+Each row is now the decision. A change to any of them needs Ajay's word, recorded here with its date.
+
+| # | Spec | Question | Decision (approved 26 Dec) |
 |---|---|---|---|
 | 1 | U5 | Levels 2 and 3 get new, easier boards. This changes boards that a test pins, and a tester who is midway through one of those two boards starts it again. | **Yes.** |
 | 2 | U5 | Praise lines per board. The approved sound spec says 3; 5 lets a slow, careful player hear every tier. | **Raise to 5.** |

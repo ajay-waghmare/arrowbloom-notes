@@ -316,4 +316,6 @@ When this spec is done, report "U3 done, self-check passed" with the branch, the
 
 **Decisions that need Ajay**
 
+Approved by Ajay on 26 Dec 2026 ("Go with all the defaults"): every default below is the decision.
+
 1. The main pill on today's Daily celebration (audit N02, an opinion-grade finding; changing it changes the approved S7 design): **keep Share as the main pill and only add the "See you tomorrow" line.** The other option is Home as the main pill and Share in the bottom row.

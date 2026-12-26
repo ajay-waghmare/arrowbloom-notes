@@ -311,6 +311,8 @@ Under `evidence/1.1.0/S9/`:
 
 ### Decisions for Ajay
 
+Approved by Ajay on 26 Dec 2026 ("Go with all the defaults"): every default below is the decision.
+
 | # | Question | Default |
 |---|---|---|
 | 1 | Play cannot stage an app's **first** production publish. How do we get a 20% release for 1.1.0? | **Release 1.1.0 itself as the first production build, in three countries first (India, New Zealand, Ireland). Watch crashes and the first-session events for two to three days, then add every other country. The offline 1.0.x is never published to production (standing recommendation of 10 Dec: the first public build is the monetised one). Every later update is staged at 20%.** Other choice: publish the last offline 1.0.x first, then 1.1.0 as a 20% update. |
