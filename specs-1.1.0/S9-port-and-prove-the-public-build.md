@@ -60,6 +60,8 @@ The 1.0.6 game, any of U4 and U5 that did not make it, plus what only this build
 
 No other screen changes.
 
+**Pictures:** the pictures of the 1.0.6 states are in [`../specs-1.0.6/img/README.md`](../specs-1.0.6/img/README.md). In 1.1.0 the parts with ads differ as each U spec says, and Settings also shows the Reminders section and, where Google requires it, the "Ad choices" row (table above).
+
 ### 3.2 Consent rules
 
 1. Ask Google for the consent status at every app start (as today). This shows nothing.
@@ -162,7 +164,7 @@ One commit per step or ported spec. Do not squash, so each can be checked or rev
 | U1 | Level and Daily runs resume separately; the near-fail ad preload still works after resume; a run saved by 1.0.6 survives an install of this build over it |
 | U2 | When yesterday is repairable, "Repair streak" is the one primary button; no watch-ad or coin unlock competes for that day |
 | U3 | Celebration buttons, **including 2× coins**, do nothing until visible (C02). A tap in the first second never starts an ad. A chip that appears late (ad still loading) is also safe. All of it fits 360 × 640 dp with the chip showing |
-| U4 | Fail sheet with the ad revive button and the coin balance fits 360 × 640 dp, also with Larger text; a second Hint tap starts no ad or offer; `revive_offered` is logged only when the sheet shows a revive (section 7) |
+| U4 | Fail sheet with the ad revive button and the coin balance fits 360 × 640 dp at normal text size; with Larger text (revive buttons stacked) it may scroll, and both ends can be reached; a second Hint tap starts no ad or offer; `revive_offered` is logged only when the sheet shows a revive (section 7) |
 | U5 | Replaying Levels 1–3 does not unlock ad offers early; the Reminders section still shows |
 
 ### Step C: analytics

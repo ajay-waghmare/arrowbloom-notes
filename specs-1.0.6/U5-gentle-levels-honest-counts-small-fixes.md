@@ -45,18 +45,22 @@
 **Files you touch**
 - `app/build.gradle.kts` (one `buildConfigField` line)
 - `app/src/main/res/values*/strings.xml` (seven files, two new keys)
-- Under `app/src/main/java/com/aweagle/arrowbloom/`: `engine/Gardens.kt`, `data/RunCodec.kt`, `data/Economy.kt`, `ui/GameViewModel.kt` (`finishBoard` only), `ui/overlays/Celebration.kt` (coin row only), `ui/screens/SettingsScreen.kt`, `ui/hubs/ShopScreen.kt`, `ui/hubs/GardensScreen.kt` (star chest only), `engagement/PraiseDirector.kt`
+- Under `app/src/main/java/com/aweagle/arrowbloom/`: `engine/Gardens.kt`, `data/RunCodec.kt`, `data/Economy.kt`, `ui/GameViewModel.kt` (`finishBoard` only), `ui/overlays/Celebration.kt` (the coin row, and the height sum that depends on it: step 6), `ui/screens/SettingsScreen.kt`, `ui/hubs/ShopScreen.kt`, `ui/hubs/GardensScreen.kt` (star chest only), `engagement/PraiseDirector.kt`
 - Under `app/src/test/java/com/aweagle/arrowbloom/`: `engine/GardensTest.kt`, `data/RunCodecAndPrefsTest.kt`, `engagement/PraiseDirectorTest.kt`
 
 **Other specs**
 - None is required. U5 builds and ships on `f9e59dd` alone or on top of U1–U3, with or without U4. No spec follows it on this branch.
 - Line numbers in section 4 are from `f9e59dd`. After U1–U4 they move: find the quoted text.
 - U1 moves saved runs into two slots and reads them through `RunCodec.decode`, so the old-board rule stays inside `decode`. A half-done run from 1.0.5 on Level 2 or 3 is dropped (3.1); U1's "a half-done run survives the update" holds for every other board. If a U1 test expects a hand-written `v2|LEVEL|2` or `v2|LEVEL|3` string to resume, move that case to Level 4 and name it in the self-check.
-- U3 also edits the celebration and `finishBoard`. Whatever the layout is by then, the rule in 3.2 stands: no coin row and no spacer when `outcome.coinsEarned` is 0.
+- U3 also edits the celebration and `finishBoard`. Whatever the layout is by then, the rule in 3.2 stands: no coin row and no spacer when `outcome.coinsEarned` is 0. U3 adds up the card's height to fit the screen; build step 6 says what that sum is for a card without the coin row.
 
 ## 3. The design
 
+**Pictures.** The subsections below link to pictures of the new states (gallery: [`img/README.md`](img/README.md)). Where a picture and section 3 differ, section 3 wins. The pictures show an example player (2 saved hints on Levels 2 and 3; Level 46 replayed, with 24 of 30 stars towards the chest). Those numbers are only examples: the app shows the player's own data. The "3 free" tag under the bulb in the two level pictures comes from U4. Without U4 the bulb shows one number, as today.
+
 ### 3.1 Levels 2 and 3
+
+**Picture:** [`img/level2-new-board.png`](img/level2-new-board.png), [`img/level3-new-board.png`](img/level3-new-board.png).
 
 Both are rectangle boards. The seed stays as it is.
 
@@ -65,11 +69,26 @@ Both are rectangle boards. The seed stays as it is.
 | 2 | 5 × 6 | 2–3 | 0.55 | 0.6 | 6 | 1 | 0 | 6 arrows, 5 free, depth 2 |
 | 3 | 5 × 7 | 2–3 | 0.65 | 0.6 | 8 | 1 | 0.3 | 8 arrows, 6 free, depth 2 |
 
+**The two boards are exact.** On 26 Dec 2026 the app's own level generator (the engine files at `f9e59dd`, unchanged, with the seed that `PuzzleGenerator.generateLevel` uses) was run with these settings. The build must produce these boards, and the pictures show them. Cells are `row,column`; row 0 is at the top and column 0 at the left. The body lists the head first. "Waits" means blocked at the start; every other arrow is free.
+
+| Arrow | Level 2: direction, body | Level 3: direction, body |
+|---|---|---|
+| 1 | RIGHT `2,2` `2,1` `2,0` (waits) | UP `0,1` `1,1` `2,1` |
+| 2 | RIGHT `2,4` `2,3` | DOWN `4,1` `3,1` `3,0` (waits) |
+| 3 | DOWN `5,1` `4,1` | DOWN `1,2` `0,2` `0,3` (waits) |
+| 4 | DOWN `5,0` `4,0` | LEFT `6,2` `6,3` |
+| 5 | RIGHT `3,4` `3,3` | RIGHT `1,4` `1,3` |
+| 6 | LEFT `1,3` `1,4` `0,4` | UP `1,0` `2,0` |
+| 7 | | RIGHT `5,4` `5,3` |
+| 8 | | LEFT `5,0` `5,1` `5,2` |
+
 Today Level 2 is 8 arrows with 2 free (depth 4) and Level 3 is 8 with 5 free. Level 4 (10 arrows, 3 free) stays as the first thinking board. The hearts tip on Level 2 and the hint tip on Level 3 do not change.
 
 **A half-played Level 2 or 3 from 1.0.5** names arrows of the old board. After the update it is dropped: the level starts fresh with full hearts and no message. Saved runs on every other level and on the Daily resume as before. Stars and progress are kept.
 
 ### 3.2 What counts, and what a replay pays
+
+**Picture:** [`img/cel-replay-no-coins.png`](img/cel-replay-no-coins.png).
 
 "First clear" means: for a level, this level was never cleared; for the Daily, this date was never cleared.
 
@@ -89,11 +108,13 @@ The difference is `coinsForClear(new stars) − coinsForClear(best stars)`. It a
 
 The same rule covers the Daily ("Play again"), so a finished Daily no longer pays again. Home's stats, achievements and the Home reveal read the same two counters, so they need no change.
 
-**Celebration with 0 coins:** the coin row (coin, number) and the 10 dp space above it are not drawn. No "+0", no coin sounds (already guarded). No new words.
+**Celebration with 0 coins:** the coin row (coin, number) and the 10 dp space above it are not drawn. No "+0", no coin sounds (already guarded). No new words. The chest row or streak row keeps its own 10 dp above it, so it sits 10 dp under the board. The card is shorter by the coin row and one 10 dp space. With U3 in, the board may use that room (build step 6).
 
 ### 3.3 Settings in 1.0.x
 
-The "Reminders" label, its row, the blocked hint and the 18 dp space above the label are not drawn. "Sound", "Comfort" and "Help & more" keep their spacing. The saved reminder preference is left untouched.
+**Picture:** [`img/settings-106.png`](img/settings-106.png) (3.3 and 3.7 together).
+
+The "Reminders" label, its row, the blocked hint and the 18 dp space above the label are not drawn. "Sound", "Comfort" and "Help and more" keep their spacing. The saved reminder preference is left untouched.
 
 ### 3.4 Shop preview
 
@@ -108,6 +129,8 @@ It looks as today. A screen reader now reads "Chest ready!" as a button, and a d
 Up to **5** chain lines per board (was 3), one for each tier: 3, 5, 8, 12, 16. The 2.5 s gap, one line per tier per board and the clear and fail lines stay. See section 11.
 
 ### 3.7 Send feedback
+
+**Picture:** [`img/settings-106.png`](img/settings-106.png) (3.3 and 3.7 together).
 
 - A row in Settings under "Help and more", between "Rate Arrow Bloom" and "Privacy policy". Same row style as its neighbours: 56 dp minimum height, 24 dp envelope icon, label "Send feedback".
 - A tap opens the phone's email app with a draft. The player reads it, types and sends it, or closes it. The app itself sends nothing.
@@ -128,6 +151,8 @@ Paths are under `app/src/main/java/com/aweagle/arrowbloom/` unless they start wi
 | What | path:line | The quoted line |
 |---|---|---|
 | Only Level 1 is special | `engine/Gardens.kt:204` | `if (lvl == 1) {` |
+| A level's settings come only from there | `engine/PuzzleGenerator.kt:47` | `fun getConfigForLevel(level: Int): LevelConfig = Gardens.configFor(level)` |
+| Settings and seed decide the board | `engine/PuzzleGenerator.kt:50` | `fun generateLevel(level: Int): Board = generate(getConfigForLevel(level), Random(seed = level * 31337L + 20261020L))` |
 | The comment that pins 1–2,000 | `engine/Gardens.kt:42` | `* levels"). Levels 1–2,000 are the 1.0.x journey and stay exactly as shipped (GardensTest pins them with a` |
 | The golden hash | `app/src/test/java/com/aweagle/arrowbloom/engine/GardensTest.kt:87` | `const val GOLDEN_1_TO_2000 = "a0172c66935d091682dda0f51bacaba467417aa2b8cb2bbc55bc22fab296fc74"` |
 | One save header | `data/RunCodec.kt:26` | `private const val HEADER = "v2"` |
@@ -152,6 +177,9 @@ Paths are under `app/src/main/java/com/aweagle/arrowbloom/` unless they start wi
 | Stars are recorded much later | `ui/GameViewModel.kt:971` | `val newBest = prefs.recordStars(level, stars)` |
 | The Daily history | `data/Prefs.kt:147` | `fun dailyHistory(): Map<Long, Int> =` |
 | The card that draws the coins | `ui/overlays/Celebration.kt:568` | `private fun CelebrationWhiteCard(` |
+| The card's own padding (12 top, 16 bottom) | `ui/overlays/Celebration.kt:600` | `.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp),` |
+| The space above the coin row | `ui/overlays/Celebration.kt:618` | `Spacer(Modifier.height(10.dp))` |
+| The name of the last Settings section | `app/src/main/res/values/strings.xml:95` | `<string name="settings_section_help_more">Help and more</string>` |
 | The new row goes after this row | `ui/screens/SettingsScreen.kt:363` | `icon = Icons.Filled.StarRate,` |
 | Settings' own toast pattern | `ui/screens/SettingsScreen.kt:146` | `}.onFailure { Toast.makeText(context, R.string.could_not_open_link, Toast.LENGTH_SHORT).show() }` |
 | Row height | `ui/design/Controls.kt:233` | `.heightIn(min = 56.dp)` |
@@ -170,6 +198,7 @@ Paths are under `app/src/main/java/com/aweagle/arrowbloom/` unless they start wi
    }
    ```
    Update the `CAMPAIGN_LEVELS` comment: Levels 2 and 3 were made easier on 26 Dec 2026; all others of 1–2,000 are as shipped.
+   These settings and the unchanged seed fully decide the two boards of 3.1. If a built board differs although the settings match, stop and report it. Do not tune the settings, the seed or the generator.
 2. **Golden hash.** Set `GOLDEN_1_TO_2000` to `68ad44e882ef383d4eafc75e331161539dbf5c924eb7b67fdd81b29954df29d1`. Only the two config strings for Levels 2 and 3 differ from the old input. If your hash differs, your parameters differ: fix the code, do not paste your own hash. Update that test's comment.
 3. **Old saves.** In `RunCodec`:
    - Add `private const val HEADER_GENTLE = "v3"`.
@@ -205,7 +234,11 @@ Paths are under `app/src/main/java/com/aweagle/arrowbloom/` unless they start wi
    - `coinsEarned = reward.coins`.
    - `wasFirstClear`, `recordStars`, the streak code and the `DAILY_BLOOM` bump stay as they are.
 6. **Celebration.** In `CelebrationWhiteCard`, wrap the `Spacer(Modifier.height(10.dp))` that follows `ClearedGardenBoard` and the coin `Row` after it in `if (outcome.coinsEarned > 0) { … }`. That composable has no `baseCoins`; `outcome.coinsEarned` is above 0 exactly when the base amount was, because doubling needs a positive amount. The "New best" chip is inside this row and hides with it.
-7. **Reminders.** In `app/build.gradle.kts`, next to `BILLING_ENABLED`, add `buildConfigField("boolean", "REMINDERS_ENABLED", "false")`. In `SettingsContent`, wrap everything from the `Spacer(18.dp)` above the Reminders label to the end of the `!state.systemNotificationsAllowed` block in `if (BuildConfig.REMINDERS_ENABLED) { … }`. The `Spacer(18.dp)` before "Help & more" stays outside. When this is ported to 1.1.0, that branch sets the flag to `"true"`.
+   With U3 in, its build step 4 changes this part of the card. So:
+   - The 10 dp spacer and the coin row no longer sit next to each other: the row is inside the measured column. Put the same condition on each. The spacer under the board is drawn only when the board is drawn **and** `outcome.coinsEarned > 0`. The 10 dp spacer under U3's "Daily Bloom is open" block (U3 step 9) stays: that card always pays coins.
+   - The card's fixed part in the "rest" height is then **28 dp, not 38 dp**: 12 top padding + 16 bottom padding, without the 10 dp spacer. U3 already writes it as `if (outcome.coinsEarned > 0) 38 else 28`: check that it is there, and add it if it is not. With 38 dp the board would be 10 dp smaller than it can be, or hidden when it just fits.
+   - Without U3 there is no such sum: leave today's `maxCardHeight - 134.dp` as it is.
+7. **Reminders.** In `app/build.gradle.kts`, next to `BILLING_ENABLED`, add `buildConfigField("boolean", "REMINDERS_ENABLED", "false")`. In `SettingsContent`, wrap everything from the `Spacer(18.dp)` above the Reminders label to the end of the `!state.systemNotificationsAllowed` block in `if (BuildConfig.REMINDERS_ENABLED) { … }`. The `Spacer(18.dp)` before "Help and more" stays outside. When this is ported to 1.1.0, that branch sets the flag to `"true"`.
 8. **Shop.** Change `Direction.UP` to `Direction.LEFT` for preview arrow 4. Make `SHOP_PREVIEW_BOARD` `internal` for the test.
 9. **Chest.** In the star chest `Column` modifier, put the click first and the semantics after it:
    ```kotlin
@@ -282,7 +315,7 @@ The mail's subject and body are constants in `FeedbackMail`, not resources (3.7)
 
 | Test | What it proves |
 |---|---|
-| `GardensTest.levelsTwoAndThree_areGentle` (new) | Generated Level 2 has 6 arrows and Level 3 has 8; on both at least 60% are free at the start (today: 25% and 62%, so also assert the arrow counts) |
+| `GardensTest.levelsTwoAndThree_areGentle` (new) | `generateLevel(2)` has 6 arrows and `generateLevel(3)` has 8, and each arrow, by its id, has the head and direction of the table in 3.1; on both boards at least 60% are free at the start (today: 25% and 62%, so also assert the arrow counts) |
 | `GardensTest.levels1to2000_areUnchangedByThe40kJourney` (new hash) | No other board config moved |
 | `RunCodecAndPrefsTest.oldSaveOnLevelTwoOrThree_isDropped` (new) | `v2\|LEVEL\|2…` and `v2\|LEVEL\|3…` decode to null; `v2\|LEVEL\|4…` and a `v2\|DAILY…` save still decode |
 | `RunCodecAndPrefsTest.gentleLevels_roundTrip` (new) | A run saved on Level 2 or 3 by this build decodes to itself |
@@ -301,23 +334,25 @@ All other existing tests pass unchanged, including `PlaythroughTest`. The chest 
 
 Save under `evidence/1.0.6/U5/`:
 
-1. `l2.png`, `l3.png`: a fresh install, both boards at the start.
+1. `l2.png`, `l3.png`: a fresh install, both boards at the start. Every arrow is where 3.1 and `img/level2-new-board.png`, `img/level3-new-board.png` put it.
 2. `upgrade.mp4` (build 1.0.5 from `f9e59dd` and this build with the same signing, for example two debug builds): install 1.0.5, clear Level 1, make one move on Level 2, install 1.0.6 over it, open the level: the new board, three hearts, no crash.
-3. `replay.mp4`: clear Level 1, note coins and Home stats, replay it with the same stars: no coin row, coins and counts unchanged. Screenshot the Home stats before and after.
+3. `replay.mp4`: clear Level 1, note coins and Home stats, replay it with the same stars: no coin row, coins and counts unchanged. Screenshot the Home stats before and after. Also save `replay-celebration.png` at 360 × 640 dp, from a replay of Level 4 or higher with the same stars: no coin row, and the chest row 10 dp under the board. With U3 in, the card ends 12 dp above the main pill (8 dp gap and 4 dp for the shadow); 22 dp means the 28 dp rule of step 6 is missing.
 4. `settings.png`: no Reminders section.
 5. `shop.png`: the preview for two arrow styles.
 6. `chest.xml` and `chest.png`: clear Levels 1–3 at 5 stars (15 stars), open Gardens, save `adb shell uiautomator dump`; the ready chest node is `clickable="true"` with "Chest ready!". With TalkBack on, double-tap claims it.
 7. `tests.txt`: the unit test and lint output with counts.
 8. `feedback-row.png`, `feedback-mail.png`, `feedback-no-app.png`: the row; the draft with subject and body, with the To line blacked out; the toast on an emulator with every email app disabled.
 
+For check A5, compare the screenshots with section 3 and with the pictures in `specs-1.0.6/img/`. Where a picture and section 3 differ, section 3 wins.
+
 No email address appears in any evidence file or in the self-check. If the A13 scan matches the one `ADDRESS` line in `FeedbackMail.kt`, that hit is expected; record it without the value. Any other hit fails.
 
 ## 10. Done when
 
-- [ ] Levels 2 and 3 match section 3.1 and the golden hash matches step 2.
+- [ ] Levels 2 and 3 match section 3.1, arrow by arrow, and the golden hash matches step 2.
 - [ ] A half-played Level 2 or 3 from 1.0.5 starts fresh; other saved runs resume.
 - [ ] A replay with no new stars changes no coin and no count, for a level and for the Daily.
-- [ ] No "+0" on any celebration.
+- [ ] No "+0" on any celebration. With U3 in, a card without the coin row counts 28 dp as its fixed part (step 6).
 - [ ] Settings shows no Reminders section.
 - [ ] The Shop preview has no broken arrow.
 - [ ] TalkBack claims a ready chest.

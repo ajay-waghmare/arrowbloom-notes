@@ -53,6 +53,8 @@ After U1, Level and Daily each keep their own run, and every button opens what i
 
 No layout, colour or size changes (nothing to measure in dp). Only which board opens, and a few button labels that use strings the app already has.
 
+**Pictures.** 3.4 links to a picture of Home (gallery: [`img/README.md`](img/README.md)). Where a picture and section 3 differ, section 3 wins. The picture shows an example player: Daily Bloom #48, an 11-day streak, Level 47, 1,240 coins, 7 saved hints. Those numbers are only examples: the app shows the player's own data. The board preview on Home may be the half-done board or the full one (section 11).
+
 ### 3.1 Two slots
 
 | Slot | Pref key | Holds |
@@ -86,6 +88,8 @@ A slot is emptied **only if it holds the same key** as the board in question.
 
 ### 3.4 What opens
 
+**Picture:** [`img/home-continue.png`](img/home-continue.png).
+
 "Open level N" and "open the Daily of date D" follow the same three steps:
 
 1. The board now in memory has that key, has a move, and is not cleared or failed: show it as it is.
@@ -105,6 +109,8 @@ A slot is emptied **only if it holds the same key** as the board in question.
 | Celebration "Next level", garden complete | level N+1, resumed if it was saved | unchanged |
 | Celebration "Replay" | a new board | unchanged |
 | App relaunch | opens on Home as today; nothing opens by itself | labels come from the slots |
+
+The first row says what a tap on the button or on the preview opens. The preview itself shows the half-done board when that run is in memory, else the full current-level board (section 11).
 
 ### 3.5 What a resumed board looks like
 
@@ -293,7 +299,7 @@ For `10-upgrade.mp4`, build both `internal/v1.0.5-vc9` and this branch as debug 
 - A1 and A11: every evidence path is `evidence/1.0.6/U1/`.
 - A2: passes when the work is on `internal/v1.0.6-vc10` and the build files and manifest have no new dependency, SDK or permission. The version change of step 0 is expected.
 - A4: `AllStringsTranslatedTest` only (U1 adds no string; do not run `check-spec-strings.js`).
-- A5: compare with section 3.4 of this spec (there are no mock-ups).
+- A5: compare the screenshots with section 3.4 of this spec, and `03-home-both.png` also with `specs-1.0.6/img/home-continue.png`. Where the picture and section 3 differ, section 3 wins.
 - A9 (ads) does not apply to the offline build.
 
 Write the result to `specs-1.0.6/reviews/U1-self-check.md` in the notes repo. Then tell Ajay: "U1 done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.

@@ -32,6 +32,7 @@ The fix: the **date** decides a repair, and the main button says and does the sa
 - Saving and restoring runs, including a repair run after a killed app (U1 does this; U2 only proves it).
 - Archive prices, repeat-clear rewards, milestones on a repair, reminders, a "tomorrow" line.
 - The month grid (`MonthGrid.kt`) does not change.
+- The dashed repair day gets no legend entry in 1.0.6, and a screen reader keeps reading it with today's text (`a11y_day_missed`: the date, "not played"). Do not add a string for it.
 - `versionCode` and `versionName` (release step).
 
 **Files you own**
@@ -56,6 +57,8 @@ The fix: the **date** decides a repair, and the main button says and does the sa
 
 ## 3. The design
 
+**Pictures.** The subsections below link to pictures of the new states (gallery: [`img/README.md`](img/README.md)). Where a picture and section 3 differ, section 3 wins. The pictures show an example player: Daily Bloom #48, kept streak 11, Level 47, 1,240 coins, 7 saved hints. (Yesterday's board is then #47, and the repaired streak is 12.) Those numbers, and "#68" and "5-day streak" in the text below, are only examples. The app shows the player's own data.
+
 ### 3.1 What each state offers
 
 `REPAIRABLE` means: the last Daily clear was the day before yesterday, no shield can cover yesterday, and yesterday has not been repaired.
@@ -72,31 +75,40 @@ Before the repair, today's board is never removed. It only asks first. After the
 
 ### 3.2 Home Daily card, repair open
 
+**Picture:** [`img/home-repair.png`](img/home-repair.png).
+
 | Element | Spec |
 |---|---|
 | Header | Unchanged: "DAILY BLOOM #68" (today's number). |
 | Line | The existing faded flame and text row. Text `streak_repair_line` "Play yesterday's Bloom to keep your 5-day streak." 12 sp, `TextSecondary`. In this state it has no line limit (2 today), so it is never cut. |
-| Main button | The existing filled Daily button (accent, 24 dp radius, at least 48 dp). Text `streak_repair_button` "Repair streak", 15 sp ExtraBold, up to 2 lines. It reads this even when a run is already saved, and it resumes that run if it is yesterday's. |
-| Today link | 4 dp below: centred text "Play today instead", 13 sp SemiBold in the Daily accent, at least 48 dp high, full card width, up to 2 lines, never cut. No fill, no border. |
+| Main button | The existing filled Daily button (accent, 24 dp radius, at least 48 dp). Text `streak_repair_button` "Repair streak", 15 sp ExtraBold, up to 2 lines (`maxLines = 2`; today it is 1 with an ellipsis). It reads this even when a run is already saved, and it resumes that run if it is yesterday's. |
+| Today link | 4 dp below: centred text "Play today instead", 13 sp SemiBold in the Daily accent, at least 48 dp high, full card width. It wraps to as many lines as it needs (no `maxLines`, no ellipsis) and is never cut. No fill, no border. |
+
+The streak pill at the top of Home (`HomeCapsuleRow`) stays hidden while a repair is open, as today: it is drawn only when `dailyStreak > 0`, and `dailyStreak` is 0 in this state. No code change.
 
 ### 3.3 Calendar, repair open
 
-- **Streak card:** the title shows the streak the player can still keep ("5-day streak"), not "0-day streak", with the flame in `HeartRed`. The line under it is `streak_repair_line`. "Next milestone" uses the same number.
-- **Main button:** the block "Today primary action" moves to directly under the streak card **in this state only**, so it is visible without scrolling. It holds a `PrimaryPill` "Repair streak" and, below it, the "Play today instead" text action (14 sp Bold, accent, centred, at least 48 dp).
+**Picture:** [`img/calendar-repair.png`](img/calendar-repair.png).
+
+- **Streak card:** the title shows the streak the player can still keep ("5-day streak"), not "0-day streak", with the flame in `HeartRed`. The line under it is `streak_repair_line`. "Next milestone" uses the same number: a kept streak of 11 shows "Next milestone: 30 days" (the milestones are 7, 30 and 100).
+- **Main button:** the block "Today primary action" moves to directly under the streak card **in this state only**, so it is visible without scrolling. It holds a `PrimaryPill` "Repair streak" and, below it, the "Play today instead" text action (14 sp Bold, accent, centred, at least 48 dp). The two sit in one inner `Column` with no extra gap, so they count as one block in the screen's 12 dp spacing.
 - **Dashed cell:** unchanged in the grid. Tapping it shows the existing date card, with a `SoftPill` "Repair streak" in place of the old primary pill. There is one primary button on the screen.
 - **1st of a month:** the button opens yesterday's board whichever month is shown. The player does not need to page back. The dashed cell is on the previous month's page.
+- **Scrolling:** with the block moved up, the last week of the month and the legend may need a scroll on a 360 × 800 dp phone. That is accepted, even though the picture shows them without one. Do not shrink the 48 dp day cells.
 - In every other state the Calendar keeps its order and buttons (as U1 left them).
 
 The "Play today instead" action on both screens is a clickable `Text`, like the `unlock_day_ad` row in `CalendarScreen.kt`. Do **not** use the design `TextAction`: its text is white, for coloured grounds, and would not show here.
 
 ### 3.4 Confirm before today's board
 
-A `Dialog` (`androidx.compose.ui.window.Dialog`) holding a `BloomCard` (20 dp corners, 24 dp padding, up to 480 dp wide), in the Daily garden theme.
+**Picture:** [`img/new-streak-confirm.png`](img/new-streak-confirm.png).
+
+A `Dialog` (`androidx.compose.ui.window.Dialog`) holding a `BloomCard` (20 dp corners, 24 dp padding, up to 480 dp wide, with at least 20 dp free at each side), in the Daily garden theme.
 
 | Element | Spec |
 |---|---|
-| Title | `new_streak_title` "Start a new streak?", Nunito 900, 24 sp, Ink |
-| Body | 8 dp below: `new_streak_body` "If you clear today's Bloom first, your streak starts again at 1.", 16 sp, `TextSecondary` |
+| Title | `new_streak_title` "Start a new streak?", Nunito 900, 24 sp, Ink, centred |
+| Body | 8 dp below: `new_streak_body` "If you clear today's Bloom first, your streak starts again at 1.", 16 sp, `TextSecondary`, centred |
 | Primary | 16 dp below: `PrimaryPill` "Repair streak": closes the dialog and opens yesterday's board |
 | Secondary | 8 dp below: `SoftPill` "Play today" (existing `daily_play_short`): closes the dialog and opens today's board |
 
@@ -104,9 +116,11 @@ Back or a tap outside closes it and does nothing. The column scrolls with Larger
 
 ### 3.5 Repair run and celebration
 
+**Picture:** [`img/cel-streak-saved.png`](img/cel-streak-saved.png).
+
 - The board of yesterday plays as any Daily board. Its chip shows yesterday's number. Restart, "Retry the board", Replay and reopening the app all keep it a repair, because it is still yesterday's board.
 - The celebration keeps "Streak saved!" (`praise_streak_saved`), with no share. The card's streak row shows the new length ("6-day streak").
-- Main pill: `daily_play` "Play today's Bloom" (white, 56 dp, chevron). It opens today's board.
+- Main pill: `daily_play` "Play today's Bloom" (white, 56 dp, with the chevron **before** the text, as on "Next level" in 1.0.5). It opens today's board. `WhitePill` has only a leading slot for an icon; do not change it.
 - Bottom row: "Calendar" and "Home". Replay is removed from this variant only.
 
 ### 3.6 Midnight
@@ -121,14 +135,20 @@ The window ends at local midnight, as today. A board that is yesterday's **at th
 | When a repair is open | `data/StreakRules.kt:59` | `gap == 2L && repairUsedForDay != today - 1L -> StreakState.REPAIRABLE` |
 | Home repair line | `ui/home/HomeCards.kt:364` | `stringResource(R.string.streak_repair_line)` |
 | Its line limit | `ui/home/HomeCards.kt:371` | `maxLines = 2,` |
+| Home streak pill is hidden at 0 | `ui/home/HomeCards.kt:165` | `if (state.reveal.dailyAndChest && state.dailyStreak > 0) {` |
 | Home resume check | `ui/home/HomeCards.kt:379` | `val resumingDaily = state.hasSavedRun && state.savedRunMode == RunMode.DAILY` |
 | Home button plays today | `ui/home/HomeCards.kt:394` | `if (resumingDaily) vm.playOrContinue() else vm.startDaily()` |
+| Its text limit | `ui/home/HomeCards.kt:416` | `maxLines = 1,` |
+| Calendar day cell height | `ui/hubs/CalendarScreen.kt:135` | `val dayCellHeight = if (wc.width == WidthClass.EXPANDED) 56.dp else 48.dp` |
+| Calendar gap between blocks | `ui/hubs/CalendarScreen.kt:152` | `verticalArrangement = Arrangement.spacedBy(12.dp),` |
 | Calendar flame tint | `ui/hubs/CalendarScreen.kt:223` | `tint = if (state.dailyStreak > 0) HeartRed else TextMuted,` |
 | Calendar title number | `ui/hubs/CalendarScreen.kt:229` | `text = res.getQuantityString(R.plurals.streak_days, state.dailyStreak, state.dailyStreak),` |
 | Calendar repair line | `ui/hubs/CalendarScreen.kt:236` | `state.streakState == StreakRules.StreakState.REPAIRABLE -> stringResource(R.string.streak_repair_line)` |
 | Calendar next milestone | `ui/hubs/CalendarScreen.kt:249` | `val milestone = QuestClaimRules.nextMilestone(state.dailyStreak)` |
+| The milestones | `ui/hubs/QuestClaimRules.kt:22` | `private val MILESTONES = listOf(7, 30, 100)` |
 | Calendar button plays today | `ui/hubs/CalendarScreen.kt:397` | `onClick = { vm.feedback.tap(); vm.startDaily(today) },` |
 | The only repair entry | `ui/hubs/CalendarScreen.kt:418` | `vm.startDaily(sel, repair = true)` |
+| Screen-reader text of the dashed day | `ui/hubs/CalendarScreen.kt:474` | `else -> stringResource(R.string.a11y_day_missed, formattedDate)` |
 | The transient flag | `ui/GameViewModel.kt:276` | `private var dailyRepairRun: Boolean = false` |
 | The `repair` parameter | `ui/GameViewModel.kt:553` | `fun startDaily(date: LocalDate = LocalDate.now(), repair: Boolean = false) {` |
 | Flag set on each start | `ui/GameViewModel.kt:554` | `dailyRepairRun = repair` |
@@ -140,7 +160,9 @@ The window ends at local midnight, as today. A board that is yesterday's **at th
 | Celebration next milestone | `ui/overlays/Celebration.kt:734` | `val nextM = PraiseDirector.STREAK_MILESTONES.firstOrNull { it > outcome.streak }` |
 | Repair celebration variant | `ui/overlays/Celebration.kt:782` | `outcome.mode == RunMode.DAILY && outcome.isRepair -> {` |
 | Its main pill is Home | `ui/overlays/Celebration.kt:784` | `text = stringResource(R.string.nav_home),` |
+| Its icon today | `ui/overlays/Celebration.kt:785` | `leading = Icons.Filled.Home,` |
 | Its bottom row offers Replay | `ui/overlays/Celebration.kt:851` | `if (outcome.isRepair) {` |
+| The chevron on "Next level" | `ui/overlays/Celebration.kt:802` | `leading = Icons.AutoMirrored.Filled.KeyboardArrowRight,` |
 | Wide game screen number | `ui/game/GameScreenWide.kt:386` | `text = res.getQuantityString(R.plurals.streak_days, state.dailyStreak, state.dailyStreak),` |
 | Wide game screen milestone | `ui/game/GameScreenWide.kt:392` | `val nextM = PraiseDirector.STREAK_MILESTONES.firstOrNull { it > state.dailyStreak }` |
 
@@ -156,10 +178,10 @@ U1 changes `GameViewModel.kt`, `HomeCards.kt` and `CalendarScreen.kt` first, so 
 4. **New entry point** `fun repairStreak()`: work out the state from prefs for `LocalDate.now()` at the tap, not a remembered date. If it is `REPAIRABLE`, call `startDaily(LocalDate.now().minusDays(1))`. If it is not (midnight passed while the screen was open), only refresh the screen (`refreshHome`), so it shows the true state.
 5. **Kept streak:** add `keptStreak: Int = 0` to `GameUiState` and set it in `refreshHome`. Pass it as the argument of `streak_repair_line` at **both** call sites (`HomeCards.kt:364` and `CalendarScreen.kt:236`). Use it in the Calendar streak card (flame tint at 223, title at 229, next milestone at 249) and in the wide game screen's Daily card (`GameScreenWide.kt:386` and `392`). Leave `dailyStreak` and every other use of it alone.
 6. **Celebration number:** in `finishBoard`, set `Outcome.streak` (and the `streak` passed to `DailyBloom.shareText`) to `StreakRules.keptStreak(...)` computed **after** the prefs are updated. In `Celebration.kt`, when `outcome.streak == 0`, show `streak_start` (allow 2 lines) and hide the next milestone.
-7. **`NewStreakDialog.kt`** (3.4): a composable with `onRepair`, `onPlayToday`, `onDismiss`. The caller keeps the open state in `rememberSaveable`, and closes it before it runs an action.
-8. **Home card** (3.2): when `state.streakState == REPAIRABLE`, the button calls `vm.feedback.tap()` and `vm.repairStreak()`, and the text action opens the dialog. "Play today" in the dialog calls `vm.startDaily()`, which resumes today's saved run by itself (U1). Remove the line limit of the repair line in this state. In other states keep U1's card unchanged.
-9. **Calendar** (3.3): move the action block in the repair state, add the text action and dialog, and change the date card's repair pill to a `SoftPill` "Repair streak" calling `vm.repairStreak()`.
-10. **Repair celebration** (3.5): add this after `replay()`. The main pill calls `vm.logCelebrationAction("next", elapsedMs())`, `vm.feedback.tap()`, then `vm.playDailyFromCelebration()`. U3 uses the same function: it must exist only once.
+7. **`NewStreakDialog.kt`** (3.4): a composable with `onRepair`, `onPlayToday`, `onDismiss`. The caller keeps the open state in `rememberSaveable`, and closes it before it runs an action. Open the `Dialog` with `DialogProperties(usePlatformDefaultWidth = false)` and give the card `Modifier.padding(horizontal = 20.dp).widthIn(max = 480.dp)`; with the default, the platform picks the width. `BloomCard` aligns its content to the start, so give the title and the body `Modifier.fillMaxWidth()` and `textAlign = TextAlign.Center`.
+8. **Home card** (3.2): when `state.streakState == REPAIRABLE`, the button calls `vm.feedback.tap()` and `vm.repairStreak()`, and the text action opens the dialog. "Play today" in the dialog calls `vm.startDaily()`, which resumes today's saved run by itself (U1). In this state, remove the line limit of the repair line, give the button's text `maxLines = 2`, and give the "Play today instead" text no `maxLines` and no `overflow`. In other states keep U1's card unchanged.
+9. **Calendar** (3.3): move the action block in the repair state, put the `PrimaryPill` and the text action in one inner `Column` with no `verticalArrangement` gap, add the dialog, and change the date card's repair pill to a `SoftPill` "Repair streak" calling `vm.repairStreak()`.
+10. **Repair celebration** (3.5): add the function below after `replay()`. The main pill stays a `WhitePill`, with the text `daily_play` and `leading = Icons.AutoMirrored.Filled.KeyboardArrowRight` in place of the Home icon. It calls `vm.logCelebrationAction("next", elapsedMs())`, `vm.feedback.tap()`, then `vm.playDailyFromCelebration()`. U3 uses the same function: it must exist only once.
 
     ```kotlin
     fun playDailyFromCelebration() {
@@ -219,7 +241,8 @@ The case "yesterday's run is not kept when not repairable" is already U1's `dail
 Use a debug build on an emulator where you can set the date (turn automatic time off; an image with `adb root`). Seed a streak by clearing the Daily on two days in a row, then move the date forward by two days. Clear the app's data between scenarios, and put the date back afterwards. Save under `evidence/1.0.6/U2/`:
 
 - `home-repair.png` and `calendar-repair.png` at 360 × 640 dp, and both again with Larger text: the button is visible without scrolling on the Calendar, and no line is cut.
-- `confirm.png`: the dialog.
+- `home-repair-800.png`, `calendar-repair-800.png` and `streak-saved-800.png` at 360 × 800 dp, the size of the pictures. On the Calendar, also scroll to the end: the last week and the legend can be reached.
+- `confirm.png`: the dialog, at 360 × 800 dp.
 - `repair.mp4`: the kept streak is 2. Home, "Repair streak", clear, "Streak saved!" shows 3, "Play today's Bloom", clear, it shows 4.
 - `repair-restart.mp4`: Restart mid-run, then clear: repaired.
 - `repair-retry.mp4`: lose three hearts, "Retry the board", clear: repaired.
@@ -236,7 +259,7 @@ Use a debug build on an emulator where you can set the date (turn automatic time
 - `<base>` is the commit U2 started from (U1's commit). Evidence paths are `evidence/1.0.6/U2/`.
 - A2: the work is on `internal/v1.0.6-vc10` (not `feat/v1.1-engagement-upgrade`), and the build files and the manifest gain no dependency, SDK or permission.
 - A4: `AllStringsTranslatedTest` plus a hand check of section 6. Do not run `check-spec-strings.js`; it reads only the S1 to S8 specs.
-- A5: compare the screenshots with section 3 of this spec; there are no mock-ups.
+- A5: compare the screenshots with section 3 of this spec and with its pictures in `specs-1.0.6/img/`. Where a picture and section 3 differ, section 3 wins.
 - A9 (ads) does not apply to the offline build.
 
 Write the result to `specs-1.0.6/reviews/U2-self-check.md` in the notes repo. Then tell Ajay: "U2 done, self-check passed", with the branch, the commit, the evidence folder and the self-check file.
@@ -246,8 +269,10 @@ Write the result to `specs-1.0.6/reviews/U2-self-check.md` in the notes repo. Th
 - [ ] Clearing yesterday's board while repairable repairs, after a plain open, Restart, Retry, Replay and a killed app.
 - [ ] While repairable, Home and Calendar each have one main button, "Repair streak", which opens yesterday's board.
 - [ ] Today's board cannot be opened from Home or Calendar during a repair without the confirm.
+- [ ] On Home, "Play today instead" wraps to as many lines as it needs and is never cut, also with Larger text.
 - [ ] No screen shows "0-day streak" while a repair is open.
 - [ ] The repair celebration leads to today's board.
+- [ ] The screens match section 3 and the pictures; where the two differ, section 3 is followed.
 - [ ] It works on the 1st of a month.
 - [ ] `dailyRepairRun`, the `repair` parameter and `streak_repair_play` are gone.
 - [ ] The tests of section 8 and the whole suite pass, lint has 0 errors, the release build succeeds.

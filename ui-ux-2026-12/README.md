@@ -21,3 +21,18 @@ node render.js
 
 The mock-ups are illustrative. The colours, arrow styles, quest types and settings are read from the app's code;
 the rest is the proposed design.
+
+## Pictures of the 1.0.6 states (26 Dec 2026)
+
+The 22 pictures in [`../specs-1.0.6/img/`](../specs-1.0.6/img/README.md) are drawn with the same kit, one state per
+picture, for the build orders U1 to U5.
+
+- **Source:** `src/mock106a.js` (Home, Calendar, Settings), `mock106b.js` (after a win), `mock106c.js` (sheets over
+  the board), `mock106d.js` (the board) and `shared106.js` (the Level 47 board, the rim flowers, the flame).
+- **Render:** `node shots106.js` writes the PNGs to `../../specs-1.0.6/img/` and reports any text that is cut, off
+  screen or under 12 dp. `src/shot.js` is the helper behind it.
+- **Check:** `node check106.js` compares the words of every picture with the spec text; `node states106.js` replays
+  every partly cleared board to prove that the state can be reached; `node gallery106.js` writes the gallery page.
+- The kit shows the design approved on 6 Dec. Where the app has moved on since (rim flowers, the icon before the
+  text on white pills, the flame icon), the 1.0.6 pictures follow the app. The gallery page lists what must not be
+  copied from the pictures into the app.
