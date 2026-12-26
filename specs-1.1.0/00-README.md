@@ -37,6 +37,7 @@ releases.
 | [S6](S6-WP4-hubs-daily-and-coming-back.md) | WP-4: hubs, Daily Bloom and coming back | same | S5 | L (two merge requests allowed) |
 | [S7](S7-WP5-overlays-and-feedback.md) | WP-5: celebration, fail sheet, hint offer | same | S6 | L |
 | [S8](S8-tablet-and-large-screens.md) | Tablets and large screens | same | S7 | M |
+| [S9](S9-port-and-prove-the-public-build.md) | Port the testers' work (the five 10 Dec commits and the 1.0.6 specs U1–U5 in [`../specs-1.0.6/`](../specs-1.0.6/00-README.md)), add the level events, then prove the public build (added 26 Dec 2026 after the experience audit) | same | the 1.0.6 testers' update is on its track | M |
 
 S0 comes first because the 1.0.1 production application is due around 12 Dec and needs the tablet images. S1 is the
 foundation every later spec uses (tokens, type, components, comfort). The order after that follows the dependencies
